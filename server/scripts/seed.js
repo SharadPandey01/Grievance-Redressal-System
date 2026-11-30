@@ -1,67 +1,164 @@
-/**
- * scripts/seed.js
- *
- * Idempotent seed for the Campus Grievance System.
- * Usage:
- *   npm run seed               → upsert demo data (safe to re-run)
- *   npm run seed -- --reset    → wipe collections, then reseed
- *
- * Prints demo credentials at the end.
- */
-
 require('dotenv').config();
+
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
-
-// ── Models (imported after dotenv so env.js checks pass) ───────────────────
-const User     = require('../src/models/User');
+const User = require('../src/models/User');
 const Category = require('../src/models/Category');
 const Complaint = require('../src/models/Complaint');
 const StatusLog = require('../src/models/StatusLog');
-const Comment  = require('../src/models/Comment');
+const Comment = require('../src/models/Comment');
 const Feedback = require('../src/models/Feedback');
-const Counter  = require('../src/models/Counter');
-
-const MONGO_URI = process.env.MONGODB_URI;
-if (!MONGO_URI) {
-  console.error('MONGODB_URI not set in .env');
-  process.exit(1);
-}
+const Counter = require('../src/models/Counter');
+const { PRIORITIES, SLA_DAYS, STATUSES, STATUS_TRANSITIONS } = require('../src/constants');
 
 const RESET = process.argv.includes('--reset');
-const DEMO_PASSWORD = 'Password@123';
+const SEED_CODE_PREFIX = 'SEED-CAMPUS-';
+const PASSWORD = process.env.SEED_DEMO_PASSWORD;
+const MONGO_URI = process.env.MONGODB_URI;
 
-// ── Helpers ────────────────────────────────────────────────────────────────
+const userDefinitions = [
+  { key: 'admin', name: 'Campus Administrator', email: 'admin@campus.edu', role: 'admin' },
+  { key: 'hostel', name: 'Hostel Grievance Officer', email: 'officer.hostel@campus.edu', role: 'officer', department: 'Hostel Administration' },
+  { key: 'academic', name: 'Academic Grievance Officer', email: 'officer.academic@campus.edu', role: 'officer', department: 'Academic Section' },
+  { key: 'it', name: 'IT Grievance Officer', email: 'officer.it@campus.edu', role: 'officer', department: 'Computer Centre' },
+  { key: 'student1', name: 'Aarav Sharma', email: 'student1@campus.edu', role: 'student', department: 'Computer Science' },
+  { key: 'student2', name: 'Diya Patel', email: 'student2@campus.edu', role: 'student', department: 'Mechanical Engineering' },
+  { key: 'student3', name: 'Rohan Mehta', email: 'student3@campus.edu', role: 'student', department: 'Electrical Engineering' },
+  { key: 'student4', name: 'Ananya Singh', email: 'student4@campus.edu', role: 'student', department: 'Civil Engineering' },
+  { key: 'student5', name: 'Kabir Verma', email: 'student5@campus.edu', role: 'student', department: 'Computer Science' },
+  { key: 'student6', name: 'Meera Nair', email: 'student6@campus.edu', role: 'student', department: 'Biotechnology' },
+  { key: 'student7', name: 'Ishaan Gupta', email: 'student7@campus.edu', role: 'student', department: 'Electronics Engineering' },
+  { key: 'student8', name: 'Sana Khan', email: 'student8@campus.edu', role: 'student', department: 'Business Administration' },
+];
 
-async function hash(pw) { return bcrypt.hash(pw, 10); }
+const categoryDefinitions = [
+  { name: 'Hostel & Mess', department: 'Hostel Administration', handler: 'hostel', description: 'Accommodation, mess, cleanliness, and hostel maintenance concerns.' },
+  { name: 'Academic', department: 'Academic Section', handler: 'academic', description: 'Examinations, attendance, results, and academic records.' },
+  { name: 'IT & Network', department: 'Computer Centre', handler: 'it', description: 'Campus Wi-Fi, computer labs, email, and software access.' },
+  { name: 'Infrastructure & Maintenance', department: 'Hostel Administration', handler: null, description: 'Electrical, plumbing, civil, and campus facility maintenance.' },
+  { name: 'Harassment & Ragging', department: 'Academic Section', handler: 'academic', description: 'Confidential reports of harassment, bullying, or ragging.' },
+  { name: 'Library', department: 'Academic Section', handler: null, description: 'Library access, books, facilities, and service concerns.' },
+  { name: 'Other', department: 'Computer Centre', handler: null, description: 'Campus concerns not covered by another category.' },
+];
 
-/** Return a date that is `daysAgo` days before now. */
-function daysAgo(n) {
-  const d = new Date();
-  d.setDate(d.getDate() - n);
-  return d;
+const scenarios = {
+  hostel: [
+    { title: 'Water leakage in hostel room 204', description: 'Water is leaking from the bathroom ceiling in {place}. The floor stays wet and has become slippery. Please arrange an inspection and repair.' },
+    { title: 'Poor food quality at the hostel mess', description: 'Several meals served this week were cold and undercooked in {place}. Students have raised the issue with the mess staff, but the menu quality has not improved.' },
+    { title: 'Hot water unavailable in the residence block', description: 'The hot water system has not been working in {place} for several mornings. Residents would appreciate a repair update and an estimated restoration time.' },
+    { title: 'Hostel laundry service missing clothes', description: 'Clothes submitted to the laundry desk in {place} have not been returned by the promised date. Please help trace the items and clarify the collection process.' },
+  ],
+  academic: [
+    { title: 'Internal assessment marks missing from student portal', description: 'The faculty confirmed submission of the internal marks, but they are still missing from the portal for {place}. Please check the upload and confirm before the registration deadline.' },
+    { title: 'Clash between two examination timetable entries', description: 'The published timetable lists examinations at overlapping times for {place}. Please review the schedule and publish a correction so students can plan.' },
+    { title: 'Transcript request has not been processed', description: 'The transcript application for {place} was submitted several weeks ago, but its status has not changed. The document is needed for an upcoming application.' },
+    { title: 'Course registration page rejects a required subject', description: 'The registration portal will not accept {place}, although it is listed as a required course in the programme plan. Please check the eligibility rule.' },
+  ],
+  it: [
+    { title: 'Campus Wi-Fi drops repeatedly in the computer lab', description: 'The Wi-Fi connection in {place} disconnects every few minutes, interrupting coursework and online assessments. Please inspect the access point and network logs.' },
+    { title: 'Student email account locked after password reset', description: 'The institutional email account for {place} has remained locked after the recent password reset. The student cannot receive course announcements or submit work by email.' },
+    { title: 'Computer lab workstations fail to start', description: 'Several workstations in {place} stop during startup and cannot be used for scheduled practical sessions. Please arrange a technical inspection.' },
+    { title: 'Learning portal returns an error during assignment upload', description: 'The learning portal shows an error when assignments are uploaded from {place}. The issue has affected multiple students close to the submission deadline.' },
+  ],
+  infrastructure: [
+    { title: 'Broken classroom desks need repair', description: 'Several desks in {place} are unstable and have exposed edges. Please inspect the furniture and repair or replace the damaged desks before the next class.' },
+    { title: 'Corridor lights are not working after dusk', description: 'The lights along {place} have been out for several evenings, leaving the walkway difficult to use safely. Please check the fixtures and wiring.' },
+    { title: 'Water dispenser in the academic block is out of service', description: 'The drinking water dispenser at {place} has not worked since the start of the week. Students are currently walking to another building for water.' },
+    { title: 'Drain blockage causing water to collect near the entrance', description: 'Water is collecting near {place} after routine cleaning and rain. Please clear the drain and check whether it needs maintenance.' },
+  ],
+  harassment: [
+    { title: 'Request for confidential review of repeated verbal intimidation', description: 'A student has reported repeated verbal intimidation near {place}. Please arrange a confidential, impartial review and advise how the report will be handled.' },
+    { title: 'Concern about bullying during student orientation', description: 'New students have raised concerns about bullying during activities at {place}. Please review the reports and ensure students know how to seek support safely.' },
+    { title: 'Request for follow-up on a confidential conduct report', description: 'A conduct concern reported at {place} has not received an update. Please confirm that the appropriate committee has received it and explain the next steps confidentially.' },
+    { title: 'Students request a safer route between evening classes', description: 'Students have reported uncomfortable interactions on the route through {place} after evening classes. Please review supervision and available reporting support.' },
+  ],
+  library: [
+    { title: 'Library entry gate does not recognize student ID cards', description: 'The entry gate at {place} rejects several valid student cards and displays an error. A manual check is slowing entry during busy study hours.' },
+    { title: 'Reserved course books have not been released', description: 'Books reserved for a course at {place} have not appeared as available, although the catalogue shows them as returned. Please check the shelf and reservation record.' },
+    { title: 'Study room booking is not reflected in the library system', description: 'A confirmed booking for {place} does not appear in the room schedule, leading to conflicting reservations. Please review the booking system.' },
+    { title: 'Library printer has been unavailable for several days', description: 'The printer at {place} has been out of service for several days. Students need it for course materials and would appreciate an estimated repair date.' },
+  ],
+  other: [
+    { title: 'Campus shuttle is consistently late after evening classes', description: 'The shuttle serving {place} has arrived well after its posted time on several evenings. Students are missing connections and would benefit from a schedule review.' },
+    { title: 'Student ID replacement request has no status update', description: 'A replacement ID request submitted at {place} has not received a status update. The student needs the card for campus access and library services.' },
+    { title: 'Scholarship portal displays incorrect bank details', description: 'The scholarship portal shows bank details that do not match the student record for {place}. Please verify the data before the next payment batch.' },
+    { title: 'Waste collection has been missed near the student centre', description: 'Waste bins near {place} have not been collected on the usual schedule, causing an unpleasant and unhygienic area. Please review the collection route.' },
+  ],
+};
+
+const locations = [
+  'North Hostel, Block C',
+  'the central library',
+  'the engineering building',
+  'the student activity centre',
+  'the east residence block',
+  'the main academic building',
+  'the science laboratories',
+  'the south campus entrance',
+];
+
+function daysAgo(days) {
+  const date = new Date();
+  date.setDate(date.getDate() - days);
+  return date;
 }
 
-/** Return a date `daysFromNow` days from today (positive = future). */
-function daysFromNow(n) {
-  const d = new Date();
-  d.setDate(d.getDate() + n);
-  return d;
+function getStatus(index) {
+  if (index < 10) return STATUSES.SUBMITTED;
+  if (index < 20) return STATUSES.ACKNOWLEDGED;
+  if (index < 32) return STATUSES.IN_PROGRESS;
+  if (index < 44) return STATUSES.RESOLVED;
+  return STATUSES.CLOSED;
 }
 
-/** Format a date as GRV-YYYY-NNNN style code. */
-function makeCode(year, n) {
-  return `GRV-${year}-${String(n).padStart(4, '0')}`;
+function getAgeInDays(index) {
+  if (index < 10) return [1, 3, 5, 7, 9, 12, 15, 18, 22, 25][index];
+  if (index < 20) return 4 + (index - 10) * 6;
+  if (index < 32) return 12 + (index - 20) * 9;
+  if (index < 44) return 15 + (index - 32) * 14;
+  return 10 + (index - 44) * 11;
 }
 
-// ── Main ───────────────────────────────────────────────────────────────────
+function getCategoryKey(name) {
+  const normalized = name.toLowerCase();
+  if (normalized.includes('hostel') || normalized.includes('mess')) return 'hostel';
+  if (normalized.includes('academic') || normalized.includes('exam')) return 'academic';
+  if (normalized.includes('it') || normalized.includes('network') || normalized.includes('computer')) return 'it';
+  if (normalized.includes('infrastructure') || normalized.includes('maintenance')) return 'infrastructure';
+  if (normalized.includes('harassment') || normalized.includes('ragging')) return 'harassment';
+  if (normalized.includes('library')) return 'library';
+  return 'other';
+}
 
-async function run() {
+function getTimeline(status, reopened) {
+  const route = [STATUSES.SUBMITTED];
+  if (status !== STATUSES.SUBMITTED) route.push(STATUSES.ACKNOWLEDGED);
+  if ([STATUSES.IN_PROGRESS, STATUSES.RESOLVED, STATUSES.CLOSED].includes(status)) {
+    route.push(STATUSES.IN_PROGRESS);
+  }
+  if (reopened || [STATUSES.RESOLVED, STATUSES.CLOSED].includes(status)) {
+    route.push(STATUSES.RESOLVED);
+  }
+  if (reopened) route.push(STATUSES.IN_PROGRESS);
+  if (status === STATUSES.CLOSED) route.push(STATUSES.CLOSED);
+  return route;
+}
+
+function timelineDate(createdAt, ageInDays, step, steps) {
+  const elapsedDays = Math.max(0, Math.floor((ageInDays - 1) * (step / steps)));
+  return new Date(createdAt.getTime() + elapsedDays * 24 * 60 * 60 * 1000);
+}
+
+async function seed() {
+  if (!MONGO_URI) throw new Error('MONGODB_URI must be set in server/.env.');
+  if (!PASSWORD || PASSWORD.length < 12) {
+    throw new Error('Set SEED_DEMO_PASSWORD in server/.env to a local demo password of at least 12 characters.');
+  }
+
   await mongoose.connect(MONGO_URI);
-  console.log('Connected to MongoDB:', MONGO_URI);
+  console.log('Connected to MongoDB.');
 
   if (RESET) {
-    console.log('Resetting collections...');
     await Promise.all([
       User.deleteMany({}),
       Category.deleteMany({}),
@@ -71,429 +168,216 @@ async function run() {
       Feedback.deleteMany({}),
       Counter.deleteMany({}),
     ]);
-    console.log('Collections cleared.');
+    console.log('Reset requested: cleared users, categories, complaints, logs, comments, feedback, and counters.');
   }
 
-  // ── 1. Users ──────────────────────────────────────────────────────────────
-  console.log('Upserting users...');
-  const pw = await hash(DEMO_PASSWORD);
-
-  const usersData = [
-    { name: 'Admin User',           email: 'admin@campus.edu',            role: 'admin',   department: null,                passwordHash: pw },
-    { name: 'Hostel Officer',       email: 'officer.hostel@campus.edu',   role: 'officer', department: 'Hostel Administration', passwordHash: pw },
-    { name: 'Academic Officer',     email: 'officer.academic@campus.edu', role: 'officer', department: 'Academic Section',       passwordHash: pw },
-    { name: 'IT Officer',           email: 'officer.it@campus.edu',       role: 'officer', department: 'Computer Centre',        passwordHash: pw },
-    { name: 'Student One',          email: 'student1@campus.edu',         role: 'student', department: null,                passwordHash: pw },
-    { name: 'Student Two',          email: 'student2@campus.edu',         role: 'student', department: null,                passwordHash: pw },
-    { name: 'Staff Member',         email: 'staff1@campus.edu',           role: 'staff',   department: null,                passwordHash: pw },
-  ];
-
+  const passwordHash = await bcrypt.hash(PASSWORD, 10);
   const users = {};
-  for (const u of usersData) {
-    const existing = await User.findOne({ email: u.email });
-    if (existing) {
-      users[u.email] = existing;
-    } else {
-      users[u.email] = await User.create(u);
-    }
-  }
-  console.log(`Users ready: ${Object.keys(users).length}`);
-
-  // Shortcuts
-  const admin    = users['admin@campus.edu'];
-  const offH     = users['officer.hostel@campus.edu'];
-  const offA     = users['officer.academic@campus.edu'];
-  const offIT    = users['officer.it@campus.edu'];
-  const s1       = users['student1@campus.edu'];
-  const s2       = users['student2@campus.edu'];
-  const staff1   = users['staff1@campus.edu'];
-
-  // ── 2. Categories ─────────────────────────────────────────────────────────
-  console.log('Upserting categories...');
-  const catDefs = [
-    { name: 'Hostel & Mess',              department: 'Hostel Administration', defaultHandler: offH._id, description: 'Issues with accommodation, mess food, cleanliness, maintenance in hostels.' },
-    { name: 'Academic',                    department: 'Academic Section',       defaultHandler: offA._id, description: 'Exam grievances, attendance, result correction, curriculum issues.' },
-    { name: 'IT & Network',               department: 'Computer Centre',        defaultHandler: offIT._id, description: 'Wi-Fi, lab computers, email accounts, software access issues.' },
-    { name: 'Infrastructure & Maintenance', department: 'Hostel Administration', defaultHandler: null,     description: 'Electrical, plumbing, civil, furniture maintenance across campus.' },
-    { name: 'Harassment & Ragging',        department: 'Academic Section',       defaultHandler: offA._id, description: 'Any form of ragging, bullying, or harassment on campus.' },
-    { name: 'Library',                     department: 'Academic Section',       defaultHandler: null,     description: 'Library membership, book availability, fine disputes, reading room.' },
-    { name: 'Other',                       department: 'Computer Centre',        defaultHandler: null,     description: 'Anything that does not fit the above categories.' },
-  ];
-
-  const cats = {};
-  for (const c of catDefs) {
-    const existing = await Category.findOne({ name: c.name });
-    if (existing) {
-      cats[c.name] = existing;
-    } else {
-      cats[c.name] = await Category.create({ ...c, isActive: true });
-    }
-  }
-  console.log(`Categories ready: ${Object.keys(cats).length}`);
-
-  const catHostel   = cats['Hostel & Mess'];
-  const catAcademic = cats['Academic'];
-  const catIT       = cats['IT & Network'];
-  const catInfra    = cats['Infrastructure & Maintenance'];
-  const catHarass   = cats['Harassment & Ragging'];
-  const catLibrary  = cats['Library'];
-  const catOther    = cats['Other'];
-
-  // ── 3. Complaints ─────────────────────────────────────────────────────────
-  // Only create if the DB is nearly empty (idempotent guard)
-  const existingCount = await Complaint.countDocuments();
-  if (existingCount >= 20) {
-    console.log(`Complaints already seeded (${existingCount} found). Skipping complaint creation.`);
-    await printSummary();
-    return;
-  }
-
-  console.log('Seeding ~25 complaints...');
-  const year = new Date().getFullYear();
-  let codeSeq = 1;
-
-  // Helper to create a complaint with its StatusLogs atomically
-  async function makeComplaint({
-    title, description, category, priority = 'Medium', filedBy,
-    isAnonymous = false, assignedTo = null,
-    status = 'Submitted', resolutionNotes = '',
-    createdAt, resolvedAt = null, closedAt = null,
-    reopenCount = 0,
-  }) {
-    const slaDays = { High: 2, Medium: 5, Low: 7 }[priority] || 5;
-    const created = createdAt || daysAgo(Math.floor(Math.random() * 50) + 5);
-    const dueAt = new Date(created);
-    dueAt.setDate(dueAt.getDate() + slaDays);
-    const code = makeCode(year, codeSeq++);
-
-    // Also advance the Counter so future complaints from the app don't collide
-    await Counter.findOneAndUpdate(
-      { key: `complaint_${year}` },
-      { $max: { seq: codeSeq } },
-      { upsert: true }
+  for (const definition of userDefinitions) {
+    const { key, ...userData } = definition;
+    users[key] = await User.findOneAndUpdate(
+      { email: userData.email },
+      { $set: { ...userData, passwordHash, isActive: true } },
+      { upsert: true, new: true, runValidators: true, setDefaultsOnInsert: true }
     );
+  }
+
+  const officers = [users.hostel, users.academic, users.it];
+  const categoriesByName = {};
+  for (const definition of categoryDefinitions) {
+    const categoryData = {
+      name: definition.name,
+      department: definition.department,
+      description: definition.description,
+      defaultHandler: definition.handler ? users[definition.handler]._id : null,
+      isActive: true,
+    };
+    categoriesByName[definition.name] = await Category.findOneAndUpdate(
+      { name: definition.name },
+      { $set: categoryData },
+      { upsert: true, new: true, runValidators: true, setDefaultsOnInsert: true }
+    );
+  }
+
+  const categories = await Category.find({}).sort({ name: 1 });
+  if (categories.length === 0) throw new Error('No categories are available to seed complaints.');
+
+  const seedCodePattern = new RegExp(`^${SEED_CODE_PREFIX}`);
+  const previous = await Complaint.find({ code: seedCodePattern }).select('_id');
+  const previousIds = previous.map((complaint) => complaint._id);
+  if (previousIds.length) {
+    await Promise.all([
+      StatusLog.deleteMany({ complaint: { $in: previousIds } }),
+      Comment.deleteMany({ complaint: { $in: previousIds } }),
+      Feedback.deleteMany({ complaint: { $in: previousIds } }),
+      Complaint.deleteMany({ _id: { $in: previousIds } }),
+    ]);
+  }
+
+  const students = userDefinitions
+    .filter((user) => user.role === 'student')
+    .map((user) => users[user.key]);
+  const records = [];
+  const comments = [];
+  const feedback = [];
+  const logs = [];
+
+  for (let index = 0; index < 60; index += 1) {
+    const category = categories[index % categories.length];
+    const categoryKey = getCategoryKey(category.name);
+    const scenarioSet = scenarios[categoryKey];
+    const categoryOccurrence = Math.floor(index / categories.length);
+    const scenario = scenarioSet[categoryOccurrence % scenarioSet.length];
+    const place = locations[(index + categoryOccurrence) % locations.length];
+    const title = scenario.title.replace('{place}', place);
+    const description = scenario.description.replace('{place}', place);
+    const status = getStatus(index);
+    const reopened = status === STATUSES.IN_PROGRESS && index >= 20 && index < 24;
+    const priority = [PRIORITIES.LOW, PRIORITIES.MEDIUM, PRIORITIES.HIGH][index % 3];
+    const ageInDays = getAgeInDays(index);
+    const createdAt = daysAgo(ageInDays);
+    const dueAt = new Date(createdAt);
+    dueAt.setDate(dueAt.getDate() + SLA_DAYS[priority]);
+    const student = students[index % students.length];
+    const matchingOfficer = officers.find((officer) => officer.department === category.department);
+    const assignedTo = category.defaultHandler
+      ? officers.find((officer) => officer._id.equals(category.defaultHandler)) || matchingOfficer
+      : matchingOfficer || officers[index % officers.length];
+    const route = getTimeline(status, reopened);
+    for (let step = 1; step < route.length; step += 1) {
+      if (!STATUS_TRANSITIONS[route[step - 1]].includes(route[step])) {
+        throw new Error(`Invalid seeded status transition: ${route[step - 1]} -> ${route[step]}`);
+      }
+    }
+    const resolutionNotes = route.includes(STATUSES.RESOLVED)
+      ? `The responsible team inspected the report about ${title.toLowerCase()} and completed the agreed corrective action.`
+      : '';
+    const transitionDates = route.map((_, step) => (
+      step === 0
+        ? createdAt
+        : timelineDate(createdAt, ageInDays, step, route.length - 1)
+    ));
+    const resolvedAt = route.includes(STATUSES.RESOLVED)
+      ? transitionDates[route.lastIndexOf(STATUSES.RESOLVED)]
+      : null;
+    const closedAt = status === STATUSES.CLOSED ? transitionDates[route.length - 1] : null;
+    const isAnonymous = index % 11 === 3;
 
     const complaint = await Complaint.create({
-      code, title, description, category: category._id, priority,
-      status, filedBy: filedBy._id, isAnonymous,
-      assignedTo: assignedTo ? assignedTo._id : null,
-      resolutionNotes, resolvedAt, closedAt, reopenCount,
-      dueAt, createdAt: created, updatedAt: created,
+      code: `${SEED_CODE_PREFIX}${String(index + 1).padStart(3, '0')}`,
+      title,
+      description,
+      category: category._id,
+      priority,
+      status,
+      filedBy: student._id,
+      isAnonymous,
+      assignedTo: status === STATUSES.SUBMITTED ? null : assignedTo._id,
+      dueAt,
+      resolutionNotes,
+      resolvedAt,
+      closedAt,
+      reopenCount: reopened ? 1 : 0,
+      createdAt,
+      updatedAt: closedAt || resolvedAt || transitionDates[route.length - 1],
     });
+    records.push({ complaint, student, assignedTo, route, transitionDates, ageInDays, index });
 
-    return complaint;
+    for (let step = 0; step < route.length; step += 1) {
+      const fromStatus = step === 0 ? null : route[step - 1];
+      const toStatus = route[step];
+      let changedBy = null;
+      if (step > 0) {
+        changedBy = toStatus === STATUSES.CLOSED || (reopened && step === route.length - 1)
+          ? student._id
+          : assignedTo._id;
+      }
+      const note = step === 0
+        ? 'Complaint submitted by the student.'
+        : toStatus === STATUSES.ACKNOWLEDGED
+          ? 'Assigned to the relevant department for review.'
+          : toStatus === STATUSES.IN_PROGRESS && reopened && step === route.length - 1
+            ? 'Reopened by the complainant because the issue returned after initial resolution.'
+            : toStatus === STATUSES.IN_PROGRESS
+              ? 'The assigned officer has started investigating the issue.'
+              : toStatus === STATUSES.RESOLVED
+                ? 'Corrective action has been completed; awaiting complainant review.'
+                : 'The complainant verified the resolution and closed the complaint.';
+      logs.push({
+        complaint: complaint._id,
+        fromStatus,
+        toStatus,
+        changedBy,
+        note,
+        timestamp: transitionDates[step],
+      });
+    }
+
+    if (index % 3 === 0 || status === STATUSES.IN_PROGRESS) {
+      const commentDate = status === STATUSES.SUBMITTED
+        ? daysAgo(0)
+        : status === STATUSES.CLOSED
+          ? resolvedAt
+          : transitionDates[route.length - 1];
+      const commentAuthor = status === STATUSES.SUBMITTED ? student._id : assignedTo._id;
+      comments.push({
+        complaint: complaint._id,
+        author: commentAuthor,
+        text: status === STATUSES.SUBMITTED
+          ? 'I am following up on this report and can provide more details if needed.'
+          : [STATUSES.RESOLVED, STATUSES.CLOSED].includes(status)
+            ? 'The report was reviewed and corrective work was completed by the relevant team.'
+            : 'We have reviewed the details and are coordinating the next steps with the relevant team.',
+        isInternal: status !== STATUSES.SUBMITTED && index % 6 === 0,
+        createdAt: commentDate,
+        updatedAt: commentDate,
+      });
+      if (!isAnonymous && index % 4 === 0) {
+        comments.push({
+          complaint: complaint._id,
+          author: student._id,
+          text: 'Thank you for the update. Please let me know if any additional information is needed.',
+          isInternal: false,
+          createdAt: new Date(commentDate.getTime() + 60 * 60 * 1000),
+          updatedAt: new Date(commentDate.getTime() + 60 * 60 * 1000),
+        });
+      }
+    }
+
+    if (status === STATUSES.CLOSED) {
+      const rating = (index % 5) + 1;
+      feedback.push({
+        complaint: complaint._id,
+        rating,
+        comment: [
+          'The issue was resolved and the follow-up was helpful.',
+          'Thank you for addressing this concern.',
+          'The resolution was satisfactory.',
+          'The issue is fixed, though communication could be quicker.',
+          'The response and resolution were excellent.',
+        ][rating - 1],
+        givenBy: student._id,
+        createdAt: new Date(closedAt.getTime() + 60 * 60 * 1000),
+        updatedAt: new Date(closedAt.getTime() + 60 * 60 * 1000),
+      });
+    }
   }
 
-  // ── Submitted (unassigned) ──────────────────────────────────────────────
-  const c1 = await makeComplaint({
-    title: 'Water leakage from bathroom ceiling in Room 204',
-    description: 'There is a persistent water leakage from the ceiling in Room 204, Block C. The leak has been present for 5 days. The floor is slippery and poses a safety risk. Please arrange for urgent repair.',
-    category: catHostel, priority: 'High', filedBy: s1, createdAt: daysAgo(3),
-  });
-  await StatusLog.create({ complaint: c1._id, fromStatus: null, toStatus: 'Submitted', changedBy: null, note: 'Complaint submitted', timestamp: daysAgo(3) });
+  if (logs.length) await StatusLog.insertMany(logs);
+  if (comments.length) await Comment.insertMany(comments);
+  if (feedback.length) await Feedback.insertMany(feedback);
 
-  const c2 = await makeComplaint({
-    title: 'Wi-Fi not working in Block B labs since Monday',
-    description: 'The wi-fi network in all labs of Block B has been non-functional since Monday. Students cannot access course materials and online exams. The IT helpdesk has not responded to emails.',
-    category: catIT, priority: 'High', filedBy: s2, createdAt: daysAgo(2),
-  });
-  await StatusLog.create({ complaint: c2._id, fromStatus: null, toStatus: 'Submitted', changedBy: null, note: 'Complaint submitted', timestamp: daysAgo(2) });
+  console.log(`Seeded ${userDefinitions.length} accounts (1 admin, 3 officers, 8 students).`);
+  console.log(`Categories available: ${categories.length} (${Object.keys(categoriesByName).length} standard categories ensured).`);
+  console.log(`Seeded ${records.length} complaints, ${logs.length} status logs, ${comments.length} comments, and ${feedback.length} feedback entries.`);
+  console.log('Seed account password is read from SEED_DEMO_PASSWORD; no password is printed.');
+  if (RESET) console.log('Reset mode was used; all seeded collections were cleared before inserting demo data.');
 
-  const c3 = await makeComplaint({
-    title: 'Library gate pass system not accepting my ID card',
-    description: 'My student ID card is not being recognized at the library entry gate. I have tried multiple times and the system shows an error. I am unable to access library resources during the exam period.',
-    category: catLibrary, priority: 'Medium', filedBy: staff1, createdAt: daysAgo(1),
-  });
-  await StatusLog.create({ complaint: c3._id, fromStatus: null, toStatus: 'Submitted', changedBy: null, note: 'Complaint submitted', timestamp: daysAgo(1) });
-
-  // ── Overdue — Submitted and dueAt already passed ──────────────────────
-  const c4 = await makeComplaint({
-    title: 'Broken benches in Classroom 301 causing injuries',
-    description: 'Three benches in Classroom 301 are broken with exposed sharp edges. Two students have received minor cuts. The classroom is used daily for 6 hours. The matter was verbally reported to the department two weeks ago with no action.',
-    category: catInfra, priority: 'High', filedBy: s1,
-    createdAt: daysAgo(12),
-  });
-  // Manually set dueAt to past (override the computed value)
-  await Complaint.findByIdAndUpdate(c4._id, { dueAt: daysAgo(10) });
-  await StatusLog.create({ complaint: c4._id, fromStatus: null, toStatus: 'Submitted', changedBy: null, note: 'Complaint submitted', timestamp: daysAgo(12) });
-
-  const c5 = await makeComplaint({
-    title: 'Mess food quality severely deteriorated — stale rotis',
-    description: 'The quality of food served in the hostel mess has been consistently poor for the past two weeks. Rotis are stale and hard. Rice is undercooked on some days. Students are falling sick. We request immediate inspection.',
-    category: catHostel, priority: 'Medium', filedBy: s2,
-    createdAt: daysAgo(10),
-  });
-  await Complaint.findByIdAndUpdate(c5._id, { dueAt: daysAgo(5) });
-  await StatusLog.create({ complaint: c5._id, fromStatus: null, toStatus: 'Submitted', changedBy: null, note: 'Complaint submitted', timestamp: daysAgo(10) });
-
-  const c6 = await makeComplaint({
-    title: 'Internal exam marks not updated on student portal',
-    description: 'My internal marks for the Operating Systems subject have not been updated on the academic portal even though the faculty confirmed submission three weeks ago. This may affect my eligibility for the final examination.',
-    category: catAcademic, priority: 'High', filedBy: s1,
-    createdAt: daysAgo(8),
-  });
-  await Complaint.findByIdAndUpdate(c6._id, { dueAt: daysAgo(6) });
-  await StatusLog.create({ complaint: c6._id, fromStatus: null, toStatus: 'Submitted', changedBy: null, note: 'Complaint submitted', timestamp: daysAgo(8) });
-
-  // ── Acknowledged ──────────────────────────────────────────────────────
-  const c7 = await makeComplaint({
-    title: 'Projector bulb fused in Seminar Hall',
-    description: 'The projector in the main Seminar Hall has had a fused bulb for the past week. Multiple presentations and guest lectures have been affected. A replacement request was submitted to the department but there has been no update.',
-    category: catInfra, priority: 'Medium', filedBy: staff1, assignedTo: offIT,
-    status: 'Acknowledged', createdAt: daysAgo(7),
-  });
-  await StatusLog.create({ complaint: c7._id, fromStatus: null,        toStatus: 'Submitted',    changedBy: null,     note: 'Complaint submitted', timestamp: daysAgo(7) });
-  await StatusLog.create({ complaint: c7._id, fromStatus: 'Submitted', toStatus: 'Acknowledged', changedBy: offIT._id, note: 'Assigned for investigation', timestamp: daysAgo(6) });
-
-  const c8 = await makeComplaint({
-    title: 'Sports equipment room locked — cannot access during off-hours',
-    description: 'The sports equipment room is locked during evening hours even though college rules allow access until 8 PM. Students training for inter-college events are unable to access equipment.',
-    category: catInfra, priority: 'Low', filedBy: s2, assignedTo: offH,
-    status: 'Acknowledged', createdAt: daysAgo(6),
-  });
-  await StatusLog.create({ complaint: c8._id, fromStatus: null,        toStatus: 'Submitted',    changedBy: null,    note: 'Complaint submitted', timestamp: daysAgo(6) });
-  await StatusLog.create({ complaint: c8._id, fromStatus: 'Submitted', toStatus: 'Acknowledged', changedBy: offH._id, note: 'Reviewing policy with warden', timestamp: daysAgo(5) });
-
-  // ── In Progress ───────────────────────────────────────────────────────
-  const c9 = await makeComplaint({
-    title: 'E-mail account access blocked after password reset',
-    description: 'After the college IT department forced a password reset two weeks ago, my institutional email account has been inaccessible. I cannot receive academic notifications, result emails, or participate in online exams sent via email.',
-    category: catIT, priority: 'High', filedBy: s1, assignedTo: offIT,
-    status: 'In Progress', createdAt: daysAgo(14),
-  });
-  await StatusLog.create({ complaint: c9._id, fromStatus: null,           toStatus: 'Submitted',    changedBy: null,      note: 'Complaint submitted',          timestamp: daysAgo(14) });
-  await StatusLog.create({ complaint: c9._id, fromStatus: 'Submitted',    toStatus: 'Acknowledged', changedBy: offIT._id,  note: 'Escalated to IT admin team',    timestamp: daysAgo(13) });
-  await StatusLog.create({ complaint: c9._id, fromStatus: 'Acknowledged', toStatus: 'In Progress',  changedBy: offIT._id,  note: 'Working with email admin',      timestamp: daysAgo(11) });
-  await Comment.create({ complaint: c9._id, author: offIT._id, text: 'We have identified the root cause. Active Directory sync issue. Working on a fix.', isInternal: true, createdAt: daysAgo(10) });
-  await Comment.create({ complaint: c9._id, author: s1._id, text: 'Any estimated time of resolution? I have an exam submission due this week.', isInternal: false, createdAt: daysAgo(9) });
-  await Comment.create({ complaint: c9._id, author: offIT._id, text: 'We expect to resolve this within 24 hours. Will notify you.', isInternal: false, createdAt: daysAgo(8) });
-
-  const c10 = await makeComplaint({
-    title: 'Drinking water tap in hostel corridor broken',
-    description: 'The drinking water tap on the second floor corridor of Block A hostel has been broken for 8 days. Water floods the corridor. Students have to walk to another block for drinking water. Repeated verbal complaints have not worked.',
-    category: catHostel, priority: 'Medium', filedBy: s2, assignedTo: offH,
-    status: 'In Progress', createdAt: daysAgo(9),
-  });
-  await StatusLog.create({ complaint: c10._id, fromStatus: null,           toStatus: 'Submitted',    changedBy: null,    note: 'Complaint submitted',      timestamp: daysAgo(9) });
-  await StatusLog.create({ complaint: c10._id, fromStatus: 'Submitted',    toStatus: 'Acknowledged', changedBy: offH._id, note: 'Plumber informed',         timestamp: daysAgo(8) });
-  await StatusLog.create({ complaint: c10._id, fromStatus: 'Acknowledged', toStatus: 'In Progress',  changedBy: offH._id, note: 'Plumber visited; parts ordered', timestamp: daysAgo(6) });
-
-  // ── Anonymous complaints ───────────────────────────────────────────────
-  const c11 = await makeComplaint({
-    title: 'Alleged favouritism in internal marks by subject faculty',
-    description: 'There is alleged favouritism in the distribution of internal marks in one of the core subjects. Students with poor attendance are reportedly receiving high marks. This needs an impartial review of the marks distribution data.',
-    category: catAcademic, priority: 'High', filedBy: s1, isAnonymous: true,
-    assignedTo: offA, status: 'In Progress', createdAt: daysAgo(15),
-  });
-  await StatusLog.create({ complaint: c11._id, fromStatus: null,           toStatus: 'Submitted',    changedBy: null,    note: 'Complaint submitted',          timestamp: daysAgo(15) });
-  await StatusLog.create({ complaint: c11._id, fromStatus: 'Submitted',    toStatus: 'Acknowledged', changedBy: offA._id, note: 'Investigating the allegation', timestamp: daysAgo(14) });
-  await StatusLog.create({ complaint: c11._id, fromStatus: 'Acknowledged', toStatus: 'In Progress',  changedBy: offA._id, note: 'Meeting scheduled with HoD',    timestamp: daysAgo(12) });
-  await Comment.create({ complaint: c11._id, author: offA._id, text: 'This is being treated with full confidentiality. Marks audit initiated.', isInternal: true, createdAt: daysAgo(11) });
-
-  const c12 = await makeComplaint({
-    title: 'Harassment by senior student during orientation week',
-    description: 'A senior student engaged in verbal harassment and intimidation of junior students during orientation activities. Multiple students were affected. The behavior was witnessed by bystanders but no faculty were present at the time.',
-    category: catHarass, priority: 'High', filedBy: s2, isAnonymous: true, createdAt: daysAgo(20),
-    assignedTo: offA, status: 'Resolved',
-    resolutionNotes: 'The matter was investigated by the Anti-Ragging Committee. The senior student has been issued a formal warning with a copy to their parents. CCTV footage reviewed. No further escalation required.',
-    resolvedAt: daysAgo(5),
-  });
-  await StatusLog.create({ complaint: c12._id, fromStatus: null,           toStatus: 'Submitted',    changedBy: null,    note: 'Complaint submitted',           timestamp: daysAgo(20) });
-  await StatusLog.create({ complaint: c12._id, fromStatus: 'Submitted',    toStatus: 'Acknowledged', changedBy: offA._id, note: 'Anti-ragging committee notified', timestamp: daysAgo(19) });
-  await StatusLog.create({ complaint: c12._id, fromStatus: 'Acknowledged', toStatus: 'In Progress',  changedBy: offA._id, note: 'Inquiry initiated',             timestamp: daysAgo(16) });
-  await StatusLog.create({ complaint: c12._id, fromStatus: 'In Progress',  toStatus: 'Resolved',     changedBy: offA._id, note: 'Action taken; warning issued',  timestamp: daysAgo(5) });
-
-  // ── Resolved ─────────────────────────────────────────────────────────
-  const c13 = await makeComplaint({
-    title: 'Computer lab PCs extremely slow — taking 10 minutes to boot',
-    description: 'All 30 PCs in Lab 2 of the Computer Centre take over 10 minutes to boot and frequently freeze during use. This severely impacts practical sessions. The lab is used for 6 hours daily. Issue has persisted for over 3 weeks.',
-    category: catIT, priority: 'Medium', filedBy: staff1, assignedTo: offIT,
-    status: 'Resolved', resolutionNotes: 'All 30 PCs formatted and reinstalled with a fresh OS image. RAM upgraded from 4 GB to 8 GB on 20 machines. Issue resolved.',
-    resolvedAt: daysAgo(3), createdAt: daysAgo(20),
-  });
-  await StatusLog.create({ complaint: c13._id, fromStatus: null,           toStatus: 'Submitted',    changedBy: null,      note: 'Complaint submitted',    timestamp: daysAgo(20) });
-  await StatusLog.create({ complaint: c13._id, fromStatus: 'Submitted',    toStatus: 'Acknowledged', changedBy: offIT._id,  note: 'Lab survey scheduled',    timestamp: daysAgo(18) });
-  await StatusLog.create({ complaint: c13._id, fromStatus: 'Acknowledged', toStatus: 'In Progress',  changedBy: offIT._id,  note: 'Formatting commenced',    timestamp: daysAgo(10) });
-  await StatusLog.create({ complaint: c13._id, fromStatus: 'In Progress',  toStatus: 'Resolved',     changedBy: offIT._id,  note: 'All machines operational', timestamp: daysAgo(3) });
-  await Comment.create({ complaint: c13._id, author: staff1._id, text: 'The machines are working great now. Thanks!', isInternal: false, createdAt: daysAgo(2) });
-
-  const c14 = await makeComplaint({
-    title: 'Academic transcript not issued despite fee payment',
-    description: 'I paid the transcript fee 6 weeks ago but the academic section has not issued my transcript. I need it urgently for a job application whose deadline is approaching. Multiple follow-up emails have gone unanswered.',
-    category: catAcademic, priority: 'High', filedBy: s1, assignedTo: offA,
-    status: 'Resolved', resolutionNotes: 'Transcript issued and dispatched by speed post on resolution date. Delay was due to a records backlog. Process improvement memo sent to section head.',
-    resolvedAt: daysAgo(7), createdAt: daysAgo(30),
-  });
-  await StatusLog.create({ complaint: c14._id, fromStatus: null,           toStatus: 'Submitted',    changedBy: null,     note: 'Complaint submitted',    timestamp: daysAgo(30) });
-  await StatusLog.create({ complaint: c14._id, fromStatus: 'Submitted',    toStatus: 'Acknowledged', changedBy: offA._id,  note: 'Escalated to registrar', timestamp: daysAgo(28) });
-  await StatusLog.create({ complaint: c14._id, fromStatus: 'Acknowledged', toStatus: 'In Progress',  changedBy: offA._id,  note: 'Records located',        timestamp: daysAgo(20) });
-  await StatusLog.create({ complaint: c14._id, fromStatus: 'In Progress',  toStatus: 'Resolved',     changedBy: offA._id,  note: 'Transcript dispatched',  timestamp: daysAgo(7) });
-
-  // ── Closed with feedback ──────────────────────────────────────────────
-  const c15 = await makeComplaint({
-    title: 'Generator not starting during evening power cuts',
-    description: 'The campus backup generator does not start during evening power outages, which occur 3-4 times a week. Students studying in the evening are left in complete darkness for 30-60 minutes each time. The generator was last serviced over a year ago.',
-    category: catInfra, priority: 'Medium', filedBy: s2, assignedTo: offH,
-    status: 'Closed', resolutionNotes: 'Generator serviced and a faulty fuel pump replaced. Emergency lighting also installed in all corridors. Generator tested successfully for 5 consecutive evenings.',
-    resolvedAt: daysAgo(15), closedAt: daysAgo(14), createdAt: daysAgo(45),
-  });
-  await StatusLog.create({ complaint: c15._id, fromStatus: null,           toStatus: 'Submitted',    changedBy: null,    note: 'Complaint submitted',            timestamp: daysAgo(45) });
-  await StatusLog.create({ complaint: c15._id, fromStatus: 'Submitted',    toStatus: 'Acknowledged', changedBy: offH._id, note: 'Maintenance team notified',       timestamp: daysAgo(43) });
-  await StatusLog.create({ complaint: c15._id, fromStatus: 'Acknowledged', toStatus: 'In Progress',  changedBy: offH._id, note: 'Service engineer booked',         timestamp: daysAgo(35) });
-  await StatusLog.create({ complaint: c15._id, fromStatus: 'In Progress',  toStatus: 'Resolved',     changedBy: offH._id, note: 'Repair complete',                 timestamp: daysAgo(15) });
-  await StatusLog.create({ complaint: c15._id, fromStatus: 'Resolved',     toStatus: 'Closed',       changedBy: s2._id,   note: 'Complainant verified and closed', timestamp: daysAgo(14) });
-  await Feedback.create({ complaint: c15._id, rating: 4, comment: 'Took some time but the issue is properly fixed now.', givenBy: s2._id });
-
-  const c16 = await makeComplaint({
-    title: 'Result re-evaluation application form not available online',
-    description: 'The result re-evaluation application form is not available on the student portal. Students who wish to apply for re-evaluation have no way to do so within the stipulated period. The deadline is in 5 days.',
-    category: catAcademic, priority: 'High', filedBy: s1, assignedTo: offA,
-    status: 'Closed', resolutionNotes: 'Form uploaded to portal within 24 hours of complaint. System admin updated the portal automation.',
-    resolvedAt: daysAgo(25), closedAt: daysAgo(24), createdAt: daysAgo(40),
-  });
-  await StatusLog.create({ complaint: c16._id, fromStatus: null,           toStatus: 'Submitted',    changedBy: null,    note: 'Complaint submitted',            timestamp: daysAgo(40) });
-  await StatusLog.create({ complaint: c16._id, fromStatus: 'Submitted',    toStatus: 'Acknowledged', changedBy: offA._id, note: 'Portal admin contacted',          timestamp: daysAgo(39) });
-  await StatusLog.create({ complaint: c16._id, fromStatus: 'Acknowledged', toStatus: 'In Progress',  changedBy: offA._id, note: 'Form being uploaded',             timestamp: daysAgo(38) });
-  await StatusLog.create({ complaint: c16._id, fromStatus: 'In Progress',  toStatus: 'Resolved',     changedBy: offA._id, note: 'Form live on portal',             timestamp: daysAgo(25) });
-  await StatusLog.create({ complaint: c16._id, fromStatus: 'Resolved',     toStatus: 'Closed',       changedBy: s1._id,   note: 'Complainant verified and closed', timestamp: daysAgo(24) });
-  await Feedback.create({ complaint: c16._id, rating: 5, comment: 'Very fast resolution! Impressed.', givenBy: s1._id });
-
-  const c17 = await makeComplaint({
-    title: 'Library books on hold not released after 2-week wait',
-    description: 'I placed a hold on "Computer Networks" by Tanenbaum 4 weeks ago. The library system shows it returned 2 weeks ago but it has still not been made available for my hold. I need the book for the ongoing semester project.',
-    category: catLibrary, priority: 'Low', filedBy: staff1, assignedTo: offA,
-    status: 'Closed', resolutionNotes: 'A misfiled return was identified. Book issued to the student directly.',
-    resolvedAt: daysAgo(18), closedAt: daysAgo(17), createdAt: daysAgo(35),
-  });
-  await StatusLog.create({ complaint: c17._id, fromStatus: null,           toStatus: 'Submitted',    changedBy: null,    note: 'Complaint submitted',            timestamp: daysAgo(35) });
-  await StatusLog.create({ complaint: c17._id, fromStatus: 'Submitted',    toStatus: 'Acknowledged', changedBy: offA._id, note: 'Library staff informed',          timestamp: daysAgo(33) });
-  await StatusLog.create({ complaint: c17._id, fromStatus: 'Acknowledged', toStatus: 'In Progress',  changedBy: offA._id, note: 'Book traced in records',          timestamp: daysAgo(25) });
-  await StatusLog.create({ complaint: c17._id, fromStatus: 'In Progress',  toStatus: 'Resolved',     changedBy: offA._id, note: 'Book issued',                     timestamp: daysAgo(18) });
-  await StatusLog.create({ complaint: c17._id, fromStatus: 'Resolved',     toStatus: 'Closed',       changedBy: staff1._id, note: 'Complainant verified',          timestamp: daysAgo(17) });
-  await Feedback.create({ complaint: c17._id, rating: 3, comment: 'Resolved but took too long for a simple issue.', givenBy: staff1._id });
-
-  // ── Reopened complaints ───────────────────────────────────────────────
-  const c18 = await makeComplaint({
-    title: 'Wi-Fi password changed without notice — devices not connecting',
-    description: 'The hostel Wi-Fi password was changed without any prior notice. Students have been unable to connect for 3 days. A notice was posted only on the physical notice board which is not regularly checked.',
-    category: catIT, priority: 'Medium', filedBy: s1, assignedTo: offIT,
-    status: 'In Progress', reopenCount: 1, createdAt: daysAgo(25),
-  });
-  await StatusLog.create({ complaint: c18._id, fromStatus: null,           toStatus: 'Submitted',    changedBy: null,      note: 'Complaint submitted',                            timestamp: daysAgo(25) });
-  await StatusLog.create({ complaint: c18._id, fromStatus: 'Submitted',    toStatus: 'Acknowledged', changedBy: offIT._id,  note: 'New password shared via student portal',         timestamp: daysAgo(24) });
-  await StatusLog.create({ complaint: c18._id, fromStatus: 'Acknowledged', toStatus: 'In Progress',  changedBy: offIT._id,  note: 'Communication policy being reviewed',            timestamp: daysAgo(23) });
-  await StatusLog.create({ complaint: c18._id, fromStatus: 'In Progress',  toStatus: 'Resolved',     changedBy: offIT._id,  note: 'Policy updated; email notification enabled',     timestamp: daysAgo(18) });
-  await StatusLog.create({ complaint: c18._id, fromStatus: 'Resolved',     toStatus: 'In Progress',  changedBy: s1._id,     note: 'Reopened by complainant: Password changed again without notice after 5 days.', timestamp: daysAgo(12) });
-  await Comment.create({ complaint: c18._id, author: s1._id, text: 'Password was changed again without notice. This is a recurring issue.', isInternal: false, createdAt: daysAgo(12) });
-  await Comment.create({ complaint: c18._id, author: offIT._id, text: 'Escalated to network admin. Auto-notification system being implemented.', isInternal: true, createdAt: daysAgo(11) });
-
-  const c19 = await makeComplaint({
-    title: 'ATM on campus not dispensing cash — machine error',
-    description: 'The only ATM on campus has been showing "Unable to dispense cash" for 4 days. Students living on campus do not have easy access to off-campus ATMs. The bank helpline number on the ATM does not connect.',
-    category: catOther, priority: 'Medium', filedBy: s2, assignedTo: offH,
-    status: 'In Progress', reopenCount: 1, createdAt: daysAgo(30),
-  });
-  await StatusLog.create({ complaint: c19._id, fromStatus: null,           toStatus: 'Submitted',    changedBy: null,    note: 'Complaint submitted',             timestamp: daysAgo(30) });
-  await StatusLog.create({ complaint: c19._id, fromStatus: 'Submitted',    toStatus: 'Acknowledged', changedBy: offH._id, note: 'Bank branch contacted',           timestamp: daysAgo(29) });
-  await StatusLog.create({ complaint: c19._id, fromStatus: 'Acknowledged', toStatus: 'In Progress',  changedBy: offH._id, note: 'Bank technician scheduled',       timestamp: daysAgo(28) });
-  await StatusLog.create({ complaint: c19._id, fromStatus: 'In Progress',  toStatus: 'Resolved',     changedBy: offH._id, note: 'Machine replenished by bank',      timestamp: daysAgo(22) });
-  await StatusLog.create({ complaint: c19._id, fromStatus: 'Resolved',     toStatus: 'In Progress',  changedBy: s2._id,   note: 'Reopened by complainant: Machine stopped working again within 24 hours.', timestamp: daysAgo(21) });
-
-  // ── More Closed (with feedback) ───────────────────────────────────────
-  const c20 = await makeComplaint({
-    title: 'Exam hall ventilation fans not working during summer exams',
-    description: 'All fans in Examination Hall Block were non-functional during the summer semester exams. Temperature exceeded 40°C. Multiple students felt unwell. Invigilators confirmed the issue but said maintenance was already informed with no results.',
-    category: catInfra, priority: 'High', filedBy: s1, assignedTo: offH,
-    status: 'Closed', resolutionNotes: 'All fans in examination block repaired. Faulty wiring replaced. Portable air coolers deployed as backup.',
-    resolvedAt: daysAgo(40), closedAt: daysAgo(38), createdAt: daysAgo(55),
-  });
-  await StatusLog.create({ complaint: c20._id, fromStatus: null,           toStatus: 'Submitted',    changedBy: null,    note: 'Complaint submitted',            timestamp: daysAgo(55) });
-  await StatusLog.create({ complaint: c20._id, fromStatus: 'Submitted',    toStatus: 'Acknowledged', changedBy: offH._id, note: 'Emergency maintenance ordered',  timestamp: daysAgo(54) });
-  await StatusLog.create({ complaint: c20._id, fromStatus: 'Acknowledged', toStatus: 'In Progress',  changedBy: offH._id, note: 'Electrician team on site',        timestamp: daysAgo(52) });
-  await StatusLog.create({ complaint: c20._id, fromStatus: 'In Progress',  toStatus: 'Resolved',     changedBy: offH._id, note: 'All fans operational',           timestamp: daysAgo(40) });
-  await StatusLog.create({ complaint: c20._id, fromStatus: 'Resolved',     toStatus: 'Closed',       changedBy: s1._id,  note: 'Complainant verified',           timestamp: daysAgo(38) });
-  await Feedback.create({ complaint: c20._id, rating: 2, comment: 'Took way too long. Should have been fixed before exams started.', givenBy: s1._id });
-
-  const c21 = await makeComplaint({
-    title: 'Photocopy machine in library always out of service',
-    description: 'The only photocopy machine available to students in the library is consistently out of service, often for 2-3 days at a stretch. Students are forced to travel off campus for photocopying study material. This is a recurring issue.',
-    category: catLibrary, priority: 'Low', filedBy: staff1, assignedTo: offA,
-    status: 'Closed', resolutionNotes: 'Machine repaired by vendor. Annual maintenance contract renewed with a 4-hour SLA for breakdowns.',
-    resolvedAt: daysAgo(50), closedAt: daysAgo(48), createdAt: daysAgo(60),
-  });
-  await StatusLog.create({ complaint: c21._id, fromStatus: null,           toStatus: 'Submitted',    changedBy: null,      note: 'Complaint submitted',            timestamp: daysAgo(60) });
-  await StatusLog.create({ complaint: c21._id, fromStatus: 'Submitted',    toStatus: 'Acknowledged', changedBy: offA._id,   note: 'Vendor contacted',               timestamp: daysAgo(58) });
-  await StatusLog.create({ complaint: c21._id, fromStatus: 'Acknowledged', toStatus: 'In Progress',  changedBy: offA._id,   note: 'Repair parts ordered',           timestamp: daysAgo(55) });
-  await StatusLog.create({ complaint: c21._id, fromStatus: 'In Progress',  toStatus: 'Resolved',     changedBy: offA._id,   note: 'Machine repaired and tested',    timestamp: daysAgo(50) });
-  await StatusLog.create({ complaint: c21._id, fromStatus: 'Resolved',     toStatus: 'Closed',       changedBy: staff1._id, note: 'Complainant verified',           timestamp: daysAgo(48) });
-  await Feedback.create({ complaint: c21._id, rating: 4, comment: 'Good — finally fixed permanently.', givenBy: staff1._id });
-
-  // ── Additional variety complaints ─────────────────────────────────────
-  const c22 = await makeComplaint({
-    title: 'Noise disturbance from construction near examination centre',
-    description: 'Active construction work adjacent to the examination centre is causing extreme noise pollution during ongoing mid-semester examinations. Students are unable to concentrate. The construction was supposed to halt during exam periods as per college policy.',
-    category: catOther, priority: 'High', filedBy: s2, createdAt: daysAgo(4),
-  });
-  await StatusLog.create({ complaint: c22._id, fromStatus: null, toStatus: 'Submitted', changedBy: null, note: 'Complaint submitted', timestamp: daysAgo(4) });
-
-  const c23 = await makeComplaint({
-    title: 'Scholarship portal showing incorrect bank account details',
-    description: 'The scholarship portal is displaying incorrect bank account details for my profile. The account number linked is not mine. I am concerned about scholarship disbursement going to the wrong account. The portal does not allow self-correction.',
-    category: catAcademic, priority: 'High', filedBy: s1, assignedTo: offA,
-    status: 'Acknowledged', createdAt: daysAgo(5),
-  });
-  await StatusLog.create({ complaint: c23._id, fromStatus: null,        toStatus: 'Submitted',    changedBy: null,    note: 'Complaint submitted',          timestamp: daysAgo(5) });
-  await StatusLog.create({ complaint: c23._id, fromStatus: 'Submitted', toStatus: 'Acknowledged', changedBy: offA._id, note: 'Portal admin will verify data', timestamp: daysAgo(4) });
-
-  const c24 = await makeComplaint({
-    title: 'Hostel room light and fan switch panel sparking dangerously',
-    description: 'The switch panel in my hostel room (Block D, Room 118) sparks visibly when lights or fans are switched on. There is a burning smell near the panel. This is a serious electrical and fire hazard. I have vacated the room temporarily as a precaution.',
-    category: catHostel, priority: 'High', filedBy: s2, assignedTo: offH,
-    status: 'In Progress', createdAt: daysAgo(3),
-  });
-  await StatusLog.create({ complaint: c24._id, fromStatus: null,           toStatus: 'Submitted',    changedBy: null,    note: 'Complaint submitted',              timestamp: daysAgo(3) });
-  await StatusLog.create({ complaint: c24._id, fromStatus: 'Submitted',    toStatus: 'Acknowledged', changedBy: offH._id, note: 'Electrician dispatched urgently',   timestamp: daysAgo(2) });
-  await StatusLog.create({ complaint: c24._id, fromStatus: 'Acknowledged', toStatus: 'In Progress',  changedBy: offH._id, note: 'Panel isolated; rewiring in progress', timestamp: daysAgo(1) });
-  await Comment.create({ complaint: c24._id, author: offH._id, text: 'Fire safety officer inspected. Old wiring — full block rewiring authorized.', isInternal: true, createdAt: daysAgo(1) });
-  await Comment.create({ complaint: c24._id, author: s2._id, text: 'When can I return to my room?', isInternal: false, createdAt: new Date() });
-
-  const c25 = await makeComplaint({
-    title: 'Online exam submission portal crashing at deadline',
-    description: 'The online exam submission portal crashed for approximately 45 minutes during the submission deadline window for the database management end-semester practical exam. Several students could not submit on time and are at risk of receiving zero marks.',
-    category: catIT, priority: 'High', filedBy: staff1, assignedTo: offIT,
-    status: 'Resolved',
-    resolutionNotes: 'Server capacity issue identified and resolved. Exam controller granted a 2-hour grace period to all affected students. Submissions re-enabled and all work accepted.',
-    resolvedAt: daysAgo(2), createdAt: daysAgo(15),
-  });
-  await StatusLog.create({ complaint: c25._id, fromStatus: null,           toStatus: 'Submitted',    changedBy: null,      note: 'Complaint submitted',         timestamp: daysAgo(15) });
-  await StatusLog.create({ complaint: c25._id, fromStatus: 'Submitted',    toStatus: 'Acknowledged', changedBy: offIT._id,  note: 'Server logs being reviewed',  timestamp: daysAgo(14) });
-  await StatusLog.create({ complaint: c25._id, fromStatus: 'Acknowledged', toStatus: 'In Progress',  changedBy: offIT._id,  note: 'Hotfix deploying',            timestamp: daysAgo(13) });
-  await StatusLog.create({ complaint: c25._id, fromStatus: 'In Progress',  toStatus: 'Resolved',     changedBy: offIT._id,  note: 'Portal stable, grace given',  timestamp: daysAgo(2) });
-
-  console.log(`Seeded ${codeSeq - 1} complaints.`);
-  await printSummary();
-}
-
-async function printSummary() {
-  console.log('\n───────────────────────────────────────────────────────');
-  console.log('  Campus Grievance System — Demo Credentials');
-  console.log('───────────────────────────────────────────────────────');
-  console.log('  All passwords: Password@123\n');
-  console.log('  Role       Email');
-  console.log('  ────────   ──────────────────────────────');
-  console.log('  admin      admin@campus.edu');
-  console.log('  officer    officer.hostel@campus.edu   (Hostel Administration)');
-  console.log('  officer    officer.academic@campus.edu (Academic Section)');
-  console.log('  officer    officer.it@campus.edu       (Computer Centre)');
-  console.log('  student    student1@campus.edu');
-  console.log('  student    student2@campus.edu');
-  console.log('  staff      staff1@campus.edu');
-  console.log('───────────────────────────────────────────────────────\n');
   await mongoose.disconnect();
 }
 
-run().catch(err => {
-  console.error('Seed failed:', err);
-  mongoose.disconnect();
-  process.exit(1);
+seed().catch(async (error) => {
+  console.error('Seed failed:', error);
+  await mongoose.disconnect();
+  process.exitCode = 1;
 });

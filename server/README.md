@@ -31,9 +31,13 @@ REST API server for the Campus Complaint and Grievance Redressal System. Built w
 cd server
 npm install
 cp .env.example .env   # then fill in your values
-npm run seed           # create demo users, categories, ~25 complaints
+npm run seed           # create demo users, categories, and 60 complaints
 npm run dev            # start dev server with nodemon
 ```
+
+Before seeding, set `SEED_DEMO_PASSWORD` in `server/.env` to a local demo
+password of at least 12 characters. The seed script hashes it with bcrypt and
+never prints it. Do not use a production or personally used password.
 
 ---
 
@@ -48,6 +52,7 @@ Copy `.env.example` to `.env` and set:
 | `MONGODB_URI_TEST` | **Yes** | — | Separate test DB (never touched in prod) |
 | `JWT_SECRET` | **Yes** | — | Secret for signing JWTs (min 32 chars) |
 | `JWT_EXPIRES_IN` | No | 7d | JWT expiry |
+| `SEED_DEMO_PASSWORD` | **Yes, for seeding** | — | Local-only password shared by seeded demo accounts (12+ characters) |
 | `CLIENT_URL` | No | http://localhost:5173 | Allowed CORS origin |
 | `ALLOWED_EMAIL_DOMAIN` | No | *(empty = any)* | Restrict registration to one domain |
 | `AUTO_CLOSE_DAYS` | No | 7 | Days after Resolved before auto-close |
@@ -62,14 +67,31 @@ Copy `.env.example` to `.env` and set:
 | `npm run dev` | Start with nodemon (auto-reload) |
 | `npm start` | Start in production mode |
 | `npm test` | Run Jest + Supertest suite (uses `MONGODB_URI_TEST`) |
-| `npm run seed` | Upsert demo data (safe to re-run) |
-| `npm run seed -- --reset` | Wipe all collections, then reseed from scratch |
+| `npm run seed` | Upsert demo accounts/categories and replace the 60 seed complaints and related data |
+| `npm run seed -- --reset` | Delete all users, categories, complaints, logs, comments, feedback, and counters in the configured database, then reseed |
+
+### One-off gibberish-title cleanup
+
+From `server/`, list suspected gibberish complaint titles without changing data:
+
+```bash
+node scripts/cleanup-gibberish-complaints.js
+```
+
+To delete the listed complaints, their status logs, comments, and feedback,
+rerun with `--confirm`. The script prints the candidate list and then requires
+you to type `DELETE` in the interactive terminal before removing anything:
+
+```bash
+node scripts/cleanup-gibberish-complaints.js --confirm
+```
 
 ---
 
 ## Demo Accounts
 
-All passwords: **Password@123**
+All seeded demo accounts use the password configured with `SEED_DEMO_PASSWORD`
+in `server/.env`. This is a local demo credential, not a production password.
 
 | Role | Email | Department |
 |---|---|---|
@@ -79,7 +101,12 @@ All passwords: **Password@123**
 | officer | officer.it@campus.edu | Computer Centre |
 | student | student1@campus.edu | — |
 | student | student2@campus.edu | — |
-| staff | staff1@campus.edu | — |
+| student | student3@campus.edu | — |
+| student | student4@campus.edu | — |
+| student | student5@campus.edu | — |
+| student | student6@campus.edu | — |
+| student | student7@campus.edu | — |
+| student | student8@campus.edu | — |
 
 ---
 

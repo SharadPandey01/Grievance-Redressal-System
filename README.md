@@ -118,16 +118,22 @@ MONGODB_URI=mongodb://127.0.0.1:27017/campus_grievance
 MONGODB_URI_TEST=mongodb://127.0.0.1:27017/campus_grievance_test
 JWT_SECRET=a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2
 JWT_EXPIRES_IN=7d
+SEED_DEMO_PASSWORD=replace-with-a-local-demo-password
 CLIENT_URL=http://localhost:5173
 ALLOWED_EMAIL_DOMAIN=
 AUTO_CLOSE_DAYS=7
 UPLOAD_DIR=uploads
 ```
 
-Seed initial database demo accounts and categories:
+Set `SEED_DEMO_PASSWORD` to a local-only password of at least 12 characters,
+then seed demo accounts, categories, and 60 sample complaints:
 ```bash
 npm run seed
 ```
+
+Use `npm run seed -- --reset` to clear all users, categories, complaints,
+status logs, comments, feedback, and counters in the configured database before
+seeding. This reset is destructive.
 
 Start the backend server:
 ```bash
@@ -149,17 +155,16 @@ npm run dev
 
 ## Demo Credentials
 
-All seeded demo accounts share the password: `Password@123`
+All seeded demo accounts use the password configured with `SEED_DEMO_PASSWORD`
+in `server/.env`. Use a local demo password only; the seed script does not print it.
 
 | Email | Role | Department | Description |
 |---|---|---|---|
-| `admin@campus.edu` | Admin | Campus Administration | Full system access, categories, user accounts, and analytics |
+| `admin@campus.edu` | Admin | — | Full system access, categories, user accounts, and analytics |
 | `officer.hostel@campus.edu` | Officer | Hostel Administration | Triage and resolves hostel grievances |
-| `officer.it@campus.edu` | Officer | IT Support | Triage and resolves networking and computer lab issues |
-| `officer.academic@campus.edu`| Officer | Academic Affairs | Triage and resolves coursework and examination issues |
-| `student1@campus.edu` | Student | Computer Science | Complainant account for filing and tracking grievances |
-| `student2@campus.edu` | Student | Mechanical Engineering | Complainant account |
-| `staff1@campus.edu` | Staff | Library Services | Complainant account for staff grievances |
+| `officer.academic@campus.edu` | Officer | Academic Section | Triage and resolves coursework and examination issues |
+| `officer.it@campus.edu` | Officer | Computer Centre | Triage and resolves networking and computer lab issues |
+| `student1@campus.edu` – `student8@campus.edu` | Student | Various | Complainant accounts for filing and tracking grievances |
 
 ---
 
@@ -167,7 +172,8 @@ All seeded demo accounts share the password: `Password@123`
 
 ### Server (`/server`)
 - `npm run dev`: Start development server with nodemon auto-reload
-- `npm run seed`: Populate database with fresh seed accounts, master categories, and sample grievances
+- `npm run seed`: Upsert demo accounts/categories and seed 60 complaints plus workflow history, comments, and feedback
+- `npm run seed -- --reset`: Clear the configured database's seed-related collections before reseeding
 - `npm test`: Run backend unit and integration test suite
 
 ### Client (`/client`)

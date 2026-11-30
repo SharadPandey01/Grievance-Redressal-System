@@ -1,0 +1,82 @@
+@startuml
+left to right direction
+
+actor "Student / Staff" as Complainant
+actor "Grievance Officer" as Officer
+actor Administrator as Admin
+actor "Hourly System Scheduler" as Scheduler
+
+rectangle "Campus Complaint and Grievance Redressal System" {
+  usecase "File Complaint" as FileComplaint
+  usecase "Select Category and Priority" as SelectCategory
+  usecase "Submit Complaint Anonymously" as Anonymous
+  usecase "Attach Files" as AttachFiles
+
+  usecase "View Complaint Details" as ViewDetails
+  usecase "View Status History" as ViewHistory
+  usecase "View SLA Due Date" as ViewSLA
+  usecase "Search, Filter, and Sort Complaints" as SearchFilter
+
+  usecase "Assign or Reassign Complaint" as Assign
+  usecase "Update Complaint Status" as UpdateStatus
+  usecase "Record Status History" as RecordHistory
+
+  usecase "Verify Resolution" as Verify
+  usecase "Request Reopening" as Reopen
+  usecase "Submit Feedback" as Feedback
+
+  usecase "View Analytics" as Analytics
+  usecase "Automatically Close Stale Resolved Complaints" as AutoClose
+}
+
+Complainant -- FileComplaint
+Complainant -- Anonymous
+Complainant -- AttachFiles
+Complainant -- ViewDetails
+Complainant -- ViewSLA
+Complainant -- SearchFilter
+Complainant -- Verify
+Complainant -- Reopen
+Complainant -- Feedback
+
+Officer -- ViewDetails
+Officer -- ViewSLA
+Officer -- SearchFilter
+Officer -- Assign
+Officer -- UpdateStatus
+
+Admin -- ViewDetails
+Admin -- ViewSLA
+Admin -- SearchFilter
+Admin -- Assign
+Admin -- UpdateStatus
+Admin -- Analytics
+
+Scheduler -- AutoClose
+
+FileComplaint ..> SelectCategory : <<include>>
+FileComplaint ..> RecordHistory : <<include>>
+
+Anonymous ..> FileComplaint : <<extend>>
+AttachFiles ..> FileComplaint : <<extend>>
+
+ViewDetails ..> ViewHistory : <<include>>
+ViewSLA ..> ViewDetails : <<extend>> [complaint is open]
+
+Assign ..> RecordHistory : <<include>>
+UpdateStatus ..> RecordHistory : <<include>>
+Verify ..> RecordHistory : <<include>>
+Reopen ..> RecordHistory : <<include>>
+AutoClose ..> RecordHistory : <<include>>
+
+note right of Feedback
+  Available only after the complaint
+  reaches Closed status.
+end note
+
+note right of AutoClose
+  Runs hourly for complaints that remain
+  Resolved beyond AUTO_CLOSE_DAYS.
+end note
+
+@enduml
