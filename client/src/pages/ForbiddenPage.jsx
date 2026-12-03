@@ -22,32 +22,32 @@ export function ForbiddenPage() {
 
   return (
     <div className="min-h-[70vh] flex items-center justify-center p-4">
-      <Card className="max-w-md w-full text-center shadow-lg border-rose-100">
+      <Card className="max-w-md w-full text-center shadow-lg border-rose-100 dark:border-rose-500/30">
         <Card.Content className="p-8 space-y-5">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-rose-100 text-rose-600">
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-rose-100 text-rose-600 dark:bg-rose-500/10 dark:text-rose-400">
             <ShieldX className="h-10 w-10" />
           </div>
 
           <div>
-            <span className="text-xs font-bold uppercase tracking-widest text-rose-600">
+            <span className="text-xs font-bold uppercase tracking-widest text-rose-600 dark:text-rose-400">
               403 Error
             </span>
-            <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
+            <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
               Access Restricted
             </h1>
-            <p className="mt-2 text-sm text-slate-500 leading-relaxed">
+            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
               You do not have the required permissions to view this resource.
             </p>
           </div>
 
           {user && (
-            <div className="rounded-lg bg-slate-50 p-3 border border-slate-200 text-xs text-slate-600 text-left space-y-1">
+            <div className="rounded-lg bg-slate-50 dark:bg-slate-800/40 p-3 border border-slate-200 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-400 text-left space-y-1">
               <div className="flex justify-between">
-                <span className="text-slate-500">Current User:</span>
-                <span className="font-medium text-slate-800">{user.name}</span>
+                <span className="text-slate-500 dark:text-slate-400">Current User:</span>
+                <span className="font-medium text-slate-800 dark:text-slate-200">{user.name}</span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-slate-500">Your Role:</span>
+                <span className="text-slate-500 dark:text-slate-400">Your Role:</span>
                 <Badge variant="indigo" size="sm">
                   {role || 'Unknown'}
                 </Badge>

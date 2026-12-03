@@ -45,15 +45,17 @@ export function ConfirmDialog({
       <div className="flex items-start gap-4">
         <div
           className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${
-            isDanger ? 'bg-rose-100 text-rose-600' : 'bg-indigo-100 text-indigo-600'
+            isDanger
+              ? 'bg-rose-100 text-rose-600 dark:bg-rose-500/10 dark:text-rose-400'
+              : 'bg-indigo-100 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-400'
           }`}
         >
           <Icon className="h-5 w-5" aria-hidden="true" />
         </div>
         <div className="flex-1">
-          <h4 className="text-base font-semibold text-slate-900">{title}</h4>
+          <h4 className="text-base font-semibold text-slate-900 dark:text-slate-100">{title}</h4>
           {message && (
-            <p className="mt-1 text-sm text-slate-500 leading-relaxed">{message}</p>
+            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400 leading-relaxed">{message}</p>
           )}
         </div>
       </div>

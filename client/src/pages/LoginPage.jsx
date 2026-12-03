@@ -95,27 +95,27 @@ export function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8">
       <div className="sm:mx-auto sm:w-full sm:max-w-md">
         <div className="flex justify-center">
           <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-md shadow-indigo-200">
             <ShieldAlert className="h-7 w-7" />
           </div>
         </div>
-        <h2 className="mt-4 text-center text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+        <h2 className="mt-4 text-center text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
           Campus Grievance Portal
         </h2>
-        <p className="mt-1.5 text-center text-sm text-slate-500">
+        <p className="mt-1.5 text-center text-sm text-slate-500 dark:text-slate-400">
           Sign in to file, track, or manage campus complaints
         </p>
       </div>
 
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-        <Card className="shadow-lg border-slate-200/80">
+        <Card className="shadow-lg border-slate-200/80 dark:border-slate-800">
           <Card.Content className="p-6 sm:p-8 space-y-6">
             {serverError && (
-              <div className="rounded-lg bg-rose-50 border border-rose-200 p-3.5 flex items-start gap-3 text-sm text-rose-800 animate-fadeIn">
-                <AlertCircle className="h-5 w-5 text-rose-600 shrink-0 mt-0.5" />
+              <div className="rounded-lg bg-rose-50 border border-rose-200 dark:bg-rose-500/10 dark:border-rose-500/30 p-3.5 flex items-start gap-3 text-sm text-rose-800 dark:text-rose-300 animate-fadeIn">
+                <AlertCircle className="h-5 w-5 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
                 <div className="flex-1 font-medium">{serverError}</div>
               </div>
             )}
@@ -179,8 +179,8 @@ export function LoginPage() {
             </form>
 
             {/* Quick Demo Accounts */}
-            <div className="pt-4 border-t border-slate-100">
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2.5">
+            <div className="pt-4 border-t border-slate-100 dark:border-slate-800">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2.5">
                 <KeyRound className="h-3.5 w-3.5 text-indigo-600" />
                 Quick Demo Accounts (Password: Password@123)
               </div>
@@ -190,17 +190,17 @@ export function LoginPage() {
                     key={demo.email}
                     type="button"
                     onClick={() => handleFillDemo(demo.email)}
-                    className="flex flex-col items-start p-2 rounded-lg border border-slate-200 bg-slate-50/70 hover:bg-indigo-50/50 hover:border-indigo-200 transition-colors text-left group"
+                    className="flex flex-col items-start p-2 rounded-lg border border-slate-200 bg-slate-50/70 dark:border-slate-700 dark:bg-slate-800/40 hover:bg-indigo-50/50 dark:hover:bg-indigo-500/10 hover:border-indigo-200 dark:hover:border-indigo-500/30 transition-colors text-left group"
                   >
                     <div className="flex items-center justify-between w-full">
-                      <span className="text-xs font-medium text-slate-800 group-hover:text-indigo-900">
+                      <span className="text-xs font-medium text-slate-800 dark:text-slate-200 group-hover:text-indigo-900 dark:group-hover:text-indigo-300">
                         {demo.label}
                       </span>
                       <Badge variant={demo.badge} size="sm">
                         {demo.role}
                       </Badge>
                     </div>
-                    <span className="text-[11px] text-slate-500 truncate w-full mt-0.5">
+                    <span className="text-[11px] text-slate-500 dark:text-slate-400 truncate w-full mt-0.5">
                       {demo.email}
                     </span>
                   </button>
@@ -209,7 +209,7 @@ export function LoginPage() {
             </div>
           </Card.Content>
 
-          <Card.Footer className="justify-center text-xs text-slate-600 py-3.5 bg-slate-50/60">
+          <Card.Footer className="justify-center text-xs text-slate-600 dark:text-slate-400 py-3.5 bg-slate-50/60 dark:bg-slate-800/40">
             Don't have an account?{' '}
             <Link
               to="/register"

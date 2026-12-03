@@ -30,6 +30,7 @@ import { getUsers, createUser, updateUser } from '../api/users';
 import { useAuth } from '../hooks/useAuth';
 import { useFetch } from '../hooks/useFetch';
 import { ROLES, ROLE_LABELS } from '../lib/constants';
+import { formatDate } from '../lib/format';
 
 function generateRandomPassword() {
   const letters = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ';
@@ -318,16 +319,16 @@ export function AdminUsersPage() {
         }
       />
 
-      <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-xs space-y-3">
+      <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 shadow-xs space-y-3">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="relative flex-1 max-w-md">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 dark:text-slate-500" />
             <input
               type="text"
               placeholder="Search by name or email…"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              className="w-full pl-9 pr-8 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:bg-white transition-all"
+              className="w-full pl-9 pr-8 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:bg-white dark:focus:bg-slate-900 transition-all"
             />
             {searchInput && (
               <button
@@ -336,7 +337,7 @@ export function AdminUsersPage() {
                   setSearchInput('');
                   updateFilters({ search: null, page: 1 });
                 }}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -396,7 +397,7 @@ export function AdminUsersPage() {
                 size="sm"
                 icon={X}
                 onClick={clearAllFilters}
-                className="text-slate-500 hover:text-slate-700"
+                className="text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
               >
                 Reset
               </Button>
@@ -406,9 +407,9 @@ export function AdminUsersPage() {
       </div>
 
       {usersError && (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-rose-800 flex items-center justify-between">
+        <div className="rounded-xl border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/10 p-4 text-rose-800 dark:text-rose-200 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <AlertTriangle className="h-5 w-5 text-rose-600 shrink-0" />
+            <AlertTriangle className="h-5 w-5 text-rose-600 dark:text-rose-400 shrink-0" />
             <span className="text-sm font-medium">
               {usersError?.message || 'Failed to load user directory.'}
             </span>
@@ -420,9 +421,9 @@ export function AdminUsersPage() {
       )}
 
       {usersLoading && (
-        <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-4">
+        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-4">
           {[...Array(5)].map((_, i) => (
-            <div key={i} className="flex items-center justify-between py-2 border-b border-slate-100 last:border-0 animate-pulse">
+            <div key={i} className="flex items-center justify-between py-2 border-b border-slate-100 dark:border-slate-800 last:border-0 animate-pulse">
               <div className="space-y-2 w-1/3">
                 <Skeleton width="75%" height="18px" />
                 <Skeleton width="50%" height="12px" />
@@ -437,7 +438,7 @@ export function AdminUsersPage() {
       )}
 
       {!usersLoading && users && users.length === 0 && (
-        <div className="bg-white rounded-xl border border-slate-200 p-8 shadow-xs">
+        <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-8 shadow-xs">
           <EmptyState
             icon={Users}
             title={hasActiveFilters ? 'No users matching criteria' : 'No users registered'}
@@ -462,10 +463,10 @@ export function AdminUsersPage() {
       )}
 
       {!usersLoading && users && users.length > 0 && (
-        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+        <div className="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs">
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm text-slate-600">
-              <thead className="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold uppercase tracking-wider text-slate-600">
+            <table className="w-full text-left text-sm text-slate-600 dark:text-slate-300">
+              <thead className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/60 text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
                 <tr>
                   <th scope="col" className="px-5 py-3.5">User</th>
                   <th scope="col" className="px-5 py-3.5">Role</th>
@@ -475,42 +476,42 @@ export function AdminUsersPage() {
                   <th scope="col" className="px-5 py-3.5 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {users.map((u) => {
                   const isCurrent = u._id === currentUser?._id;
                   return (
                     <tr
                       key={u._id}
-                      className={u.isActive ? 'hover:bg-slate-50/80 transition-colors' : 'bg-slate-50/60 text-slate-400'}
+                      className={u.isActive ? 'hover:bg-slate-50/80 dark:hover:bg-slate-800/50 transition-colors' : 'bg-slate-50/60 dark:bg-slate-800/30 text-slate-400 dark:text-slate-500'}
                     >
                       <td className="px-5 py-4">
                         <div className="flex items-center gap-2">
-                          <span className="font-semibold text-slate-900">{u.name}</span>
+                          <span className="font-semibold text-slate-900 dark:text-slate-100">{u.name}</span>
                           {isCurrent && (
-                            <span className="rounded bg-indigo-50 px-1.5 py-0.5 text-[10px] font-bold text-indigo-700 border border-indigo-200">
+                            <span className="rounded bg-indigo-50 dark:bg-indigo-500/10 px-1.5 py-0.5 text-[10px] font-bold text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-500/30">
                               You
                             </span>
                           )}
                         </div>
-                        <div className="text-xs text-slate-500 mt-0.5 font-mono">{u.email}</div>
+                        <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-mono">{u.email}</div>
                       </td>
 
                       <td className="px-5 py-4 whitespace-nowrap">
-                        <span className="inline-flex items-center gap-1 font-medium capitalize text-slate-700 bg-slate-100 px-2.5 py-1 rounded-md text-xs">
+                        <span className="inline-flex items-center gap-1 font-medium capitalize text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-md text-xs">
                           {u.role === 'admin' ? (
-                            <Shield className="h-3 w-3 text-indigo-600" />
+                            <Shield className="h-3 w-3 text-indigo-600 dark:text-indigo-400" />
                           ) : (
-                            <Users className="h-3 w-3 text-slate-400" />
+                            <Users className="h-3 w-3 text-slate-400 dark:text-slate-500" />
                           )}
                           {ROLE_LABELS[u.role] || u.role}
                         </span>
                       </td>
 
-                      <td className="px-5 py-4 whitespace-nowrap text-xs text-slate-600">
+                      <td className="px-5 py-4 whitespace-nowrap text-xs text-slate-600 dark:text-slate-300">
                         {u.department ? (
-                          <span className="font-medium text-slate-800">{u.department}</span>
+                          <span className="font-medium text-slate-800 dark:text-slate-200">{u.department}</span>
                         ) : (
-                          <span className="text-slate-400">—</span>
+                          <span className="text-slate-400 dark:text-slate-500">—</span>
                         )}
                       </td>
 
@@ -526,7 +527,7 @@ export function AdminUsersPage() {
                         )}
                       </td>
 
-                      <td className="px-5 py-4 whitespace-nowrap text-xs text-slate-500">
+                      <td className="px-5 py-4 whitespace-nowrap text-xs text-slate-500 dark:text-slate-400">
                         {formatDate(u.createdAt)}
                       </td>
 
@@ -548,7 +549,7 @@ export function AdminUsersPage() {
           </div>
 
           {meta && meta.totalPages > 1 && (
-            <div className="p-4 border-t border-slate-100">
+            <div className="p-4 border-t border-slate-100 dark:border-slate-800">
               <Pagination
                 currentPage={meta.page}
                 totalPages={meta.totalPages}
@@ -719,8 +720,8 @@ export function AdminUsersPage() {
       >
         <form onSubmit={handleEditSubmit} className="space-y-4">
           {isSelfEditing && (
-            <div className="flex items-start gap-2 rounded-lg bg-amber-50 border border-amber-200 p-3 text-xs text-amber-800">
-              <Info className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
+            <div className="flex items-start gap-2 rounded-lg bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 p-3 text-xs text-amber-800 dark:text-amber-200">
+              <Info className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
               <span>
                 You are currently modifying your own account. Self-demotion from admin and self-deactivation are protected and disabled.
               </span>
@@ -749,7 +750,7 @@ export function AdminUsersPage() {
               id="edit-email"
               value={editingUser?.email || ''}
               disabled
-              className="bg-slate-100 text-slate-500 font-mono text-xs cursor-not-allowed"
+              className="bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 font-mono text-xs cursor-not-allowed"
             />
           </FormField>
 
@@ -787,7 +788,7 @@ export function AdminUsersPage() {
             </FormField>
           </div>
 
-          <div className="pt-2 border-t border-slate-100">
+          <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
             <Toggle
               id="toggle-user-active"
               checked={editIsActive}

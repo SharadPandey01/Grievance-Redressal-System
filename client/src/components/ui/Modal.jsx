@@ -67,27 +67,27 @@ export function Modal({
         ref={modalRef}
         tabIndex={-1}
         className={classNames(
-          'relative w-full rounded-2xl bg-white shadow-2xl transition-all outline-none',
+          'relative w-full rounded-2xl bg-white dark:bg-slate-900 shadow-2xl transition-all outline-none',
           SIZES[size] || SIZES.md,
           className
         )}
       >
         {/* Header */}
         {(title || description || onClose) && (
-          <div className="flex items-start justify-between border-b border-slate-100 px-6 py-5">
+          <div className="flex items-start justify-between border-b border-slate-100 dark:border-slate-800 px-6 py-5">
             <div>
               {title && (
-                <h3 className="text-lg font-semibold text-slate-900">{title}</h3>
+                <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100">{title}</h3>
               )}
               {description && (
-                <p className="mt-1 text-sm text-slate-500">{description}</p>
+                <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{description}</p>
               )}
             </div>
             {onClose && (
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800 dark:hover:text-slate-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
                 aria-label="Close modal"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
@@ -101,7 +101,7 @@ export function Modal({
 
         {/* Footer */}
         {footer && (
-          <div className="flex items-center justify-end gap-3 border-t border-slate-100 bg-slate-50/70 px-6 py-4 rounded-b-2xl">
+          <div className="flex items-center justify-end gap-3 border-t border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 px-6 py-4 rounded-b-2xl">
             {footer}
           </div>
         )}

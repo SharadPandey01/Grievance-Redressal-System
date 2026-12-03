@@ -81,27 +81,27 @@ export function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8">
       <div className="sm:mx-auto sm:w-full sm:max-w-lg">
         <div className="flex justify-center">
           <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-md shadow-indigo-200">
             <ShieldAlert className="h-7 w-7" />
           </div>
         </div>
-        <h2 className="mt-4 text-center text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+        <h2 className="mt-4 text-center text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
           Create an Account
         </h2>
-        <p className="mt-1.5 text-center text-sm text-slate-500">
+        <p className="mt-1.5 text-center text-sm text-slate-500 dark:text-slate-400">
           Register as a student or staff member to file campus grievances
         </p>
       </div>
 
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-lg">
-        <Card className="shadow-lg border-slate-200/80">
+        <Card className="shadow-lg border-slate-200/80 dark:border-slate-800">
           <Card.Content className="p-6 sm:p-8 space-y-6">
             {serverError && (
-              <div className="rounded-lg bg-rose-50 border border-rose-200 p-3.5 flex items-start gap-3 text-sm text-rose-800 animate-fadeIn">
-                <AlertCircle className="h-5 w-5 text-rose-600 shrink-0 mt-0.5" />
+              <div className="rounded-lg bg-rose-50 border border-rose-200 dark:bg-rose-500/10 dark:border-rose-500/30 p-3.5 flex items-start gap-3 text-sm text-rose-800 dark:text-rose-300 animate-fadeIn">
+                <AlertCircle className="h-5 w-5 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
                 <div className="flex-1 font-medium">{serverError}</div>
               </div>
             )}
@@ -233,8 +233,8 @@ export function RegisterPage() {
                 </FormField>
               </div>
 
-              <div className="rounded-lg bg-slate-50 p-3 border border-slate-200/80 text-xs text-slate-600 flex items-start gap-2">
-                <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
+              <div className="rounded-lg bg-slate-50 dark:bg-slate-800/40 p-3 border border-slate-200/80 dark:border-slate-700/80 text-xs text-slate-600 dark:text-slate-400 flex items-start gap-2">
+                <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                 <span>
                   Officers and Administrators are provisioned directly by campus administration.
                 </span>
@@ -255,7 +255,7 @@ export function RegisterPage() {
             </form>
           </Card.Content>
 
-          <Card.Footer className="justify-center text-xs text-slate-600 py-3.5 bg-slate-50/60">
+          <Card.Footer className="justify-center text-xs text-slate-600 dark:text-slate-400 py-3.5 bg-slate-50/60 dark:bg-slate-800/40">
             Already have an account?{' '}
             <Link
               to="/login"

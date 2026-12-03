@@ -86,8 +86,8 @@ export function ComplaintActions({ complaint, onChanged }) {
     const hint = complaint ? getNextHint(complaint.status, role, allowedActions) : '';
     if (!hint) return null;
     return (
-      <div className="flex items-start gap-1.5 text-xs text-slate-500 max-w-md">
-        <Info className="h-3.5 w-3.5 mt-0.5 shrink-0 text-slate-400" />
+      <div className="flex items-start gap-1.5 text-xs text-slate-500 dark:text-slate-400 max-w-md">
+        <Info className="h-3.5 w-3.5 mt-0.5 shrink-0 text-slate-400 dark:text-slate-500" />
         <span>{hint}</span>
       </div>
     );
@@ -146,7 +146,7 @@ export function ComplaintActions({ complaint, onChanged }) {
             loading={actionLoading === 'reopen'}
             disabled={!!actionLoading}
             onClick={() => setReopenOpen(true)}
-            className="border-amber-300 text-amber-700 hover:bg-amber-50"
+            className="border-amber-300 dark:border-amber-500/50 text-amber-700 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-500/10"
           >
             Reopen
           </Button>
@@ -160,7 +160,7 @@ export function ComplaintActions({ complaint, onChanged }) {
             loading={actionLoading === 'feedback'}
             disabled={!!actionLoading}
             onClick={() => setFeedbackOpen(true)}
-            className="border-amber-300 text-amber-700 hover:bg-amber-50"
+            className="border-amber-300 dark:border-amber-500/50 text-amber-700 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-500/10"
           >
             Rate this resolution
           </Button>
@@ -168,8 +168,8 @@ export function ComplaintActions({ complaint, onChanged }) {
       </div>
 
       {complaint && (
-        <div className="flex items-start gap-1.5 text-xs text-slate-500 max-w-sm text-right">
-          <Info className="h-3.5 w-3.5 mt-0.5 shrink-0 text-slate-400" />
+        <div className="flex items-start gap-1.5 text-xs text-slate-500 dark:text-slate-400 max-w-sm text-right">
+          <Info className="h-3.5 w-3.5 mt-0.5 shrink-0 text-slate-400 dark:text-slate-500" />
           <span>{getNextHint(complaint.status, role, allowedActions)}</span>
         </div>
       )}
@@ -320,8 +320,8 @@ function UpdateStatusModal({ isOpen, onClose, complaint, allowedNextStatuses, on
             />
           </FormField>
         ) : (
-          <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2.5 text-sm">
-            Advancing to: <span className="font-bold text-slate-900">{toStatus}</span>
+          <div className="rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2.5 text-sm">
+            Advancing to: <span className="font-bold text-slate-900 dark:text-slate-100">{toStatus}</span>
           </div>
         )}
 
@@ -363,7 +363,7 @@ function UpdateStatusModal({ isOpen, onClose, complaint, allowedNextStatuses, on
               />
             </FormField>
 
-            <div className="rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 text-xs text-amber-800 flex items-start gap-2">
+            <div className="rounded-lg bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 px-3 py-2 text-xs text-amber-800 dark:text-amber-200 flex items-start gap-2">
               <Info className="h-3.5 w-3.5 mt-0.5 shrink-0" />
               <span>The complainant will be asked to verify this resolution. They can either close the complaint or reopen it if unsatisfied.</span>
             </div>
@@ -463,8 +463,8 @@ function ReopenModal({ isOpen, onClose, complaint, onSuccess, onError, setLoadin
       }
     >
       <div className="space-y-4">
-        <div className="rounded-lg bg-amber-50 border border-amber-200 px-3 py-2.5 text-xs text-amber-800 flex items-start gap-2">
-          <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0 text-amber-600" />
+        <div className="rounded-lg bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 px-3 py-2.5 text-xs text-amber-800 dark:text-amber-200 flex items-start gap-2">
+          <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0 text-amber-600 dark:text-amber-400" />
           <div>
             <p className="font-semibold">This will return the complaint to In Progress.</p>
             <p className="mt-1">The assigned officer will be notified to re-investigate your issue.</p>
@@ -561,7 +561,7 @@ function FeedbackModal({ isOpen, onClose, complaint, onSuccess, onError, setLoad
             onChange={setRating}
             size="lg"
           />
-          <span className="text-sm font-medium text-slate-600">
+          <span className="text-sm font-medium text-slate-600 dark:text-slate-300">
             {rating === 0 && 'Tap a star to rate'}
             {rating === 1 && 'Very Unsatisfied'}
             {rating === 2 && 'Unsatisfied'}
@@ -569,7 +569,7 @@ function FeedbackModal({ isOpen, onClose, complaint, onSuccess, onError, setLoad
             {rating === 4 && 'Satisfied'}
             {rating === 5 && 'Very Satisfied'}
           </span>
-          {error && <p className="text-xs text-rose-600 font-medium">{error}</p>}
+          {error && <p className="text-xs text-rose-600 dark:text-rose-400 font-medium">{error}</p>}
         </div>
 
         <FormField label="Comment" hint="Optional · max 500 chars" id="feedback-comment">

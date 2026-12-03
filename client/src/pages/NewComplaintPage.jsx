@@ -181,7 +181,7 @@ export function NewComplaintPage() {
   if (submittedComplaint) {
     return (
       <div className="max-w-2xl mx-auto py-6 space-y-6">
-        <Card className="border-emerald-200 bg-white shadow-lg overflow-hidden">
+        <Card className="border-emerald-200 dark:border-emerald-500/30 bg-white dark:bg-slate-900 shadow-lg overflow-hidden">
           <div className="bg-gradient-to-r from-emerald-600 to-teal-600 px-6 py-8 text-center text-white">
             <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-white/20 backdrop-blur-sm shadow-inner mb-3">
               <CheckCircle2 className="h-10 w-10 text-white" />
@@ -194,18 +194,18 @@ export function NewComplaintPage() {
 
           <Card.Content className="p-6 sm:p-8 space-y-6">
             {/* Tracking Code Box */}
-            <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-5 text-center space-y-2">
-              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-800/50 p-5 text-center space-y-2">
+              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 Official Tracking Code
               </p>
               <div className="flex items-center justify-center gap-3">
-                <span className="font-mono text-2xl sm:text-3xl font-extrabold text-indigo-700 tracking-wider">
+                <span className="font-mono text-2xl sm:text-3xl font-extrabold text-indigo-700 dark:text-indigo-400 tracking-wider">
                   {submittedComplaint.code}
                 </span>
                 <button
                   type="button"
                   onClick={handleCopyCode}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 shadow-xs hover:bg-slate-50 hover:text-indigo-600 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 shadow-xs hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
                   title="Copy complaint code"
                 >
                   {copied ? (
@@ -225,15 +225,15 @@ export function NewComplaintPage() {
 
             {/* Complaint Summary */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-              <div className="p-4 rounded-lg bg-slate-50 border border-slate-100 space-y-1">
-                <span className="text-xs text-slate-500 font-medium">Title</span>
-                <p className="font-semibold text-slate-800 line-clamp-2">{submittedComplaint.title}</p>
+              <div className="p-4 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700 space-y-1">
+                <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">Title</span>
+                <p className="font-semibold text-slate-800 dark:text-slate-200 line-clamp-2">{submittedComplaint.title}</p>
               </div>
-              <div className="p-4 rounded-lg bg-slate-50 border border-slate-100 space-y-1">
-                <span className="text-xs text-slate-500 font-medium">Priority & SLA Resolution</span>
-                <p className="font-semibold text-slate-800 flex items-center gap-1.5">
+              <div className="p-4 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700 space-y-1">
+                <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">Priority & SLA Resolution</span>
+                <p className="font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
                   <span>{submittedComplaint.priority} Priority</span>
-                  <span className="text-xs font-normal text-slate-500">
+                  <span className="text-xs font-normal text-slate-500 dark:text-slate-400">
                     ({SLA_DAYS[submittedComplaint.priority] || 5} days target)
                   </span>
                 </p>
@@ -241,7 +241,7 @@ export function NewComplaintPage() {
             </div>
 
             {submittedComplaint.isAnonymous && (
-              <div className="flex items-center gap-2 rounded-lg bg-amber-50 p-3 text-xs text-amber-800 border border-amber-200">
+              <div className="flex items-center gap-2 rounded-lg bg-amber-50 dark:bg-amber-500/10 p-3 text-xs text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30">
                 <Shield className="h-4 w-4 shrink-0 text-amber-600" />
                 <span>
                   <strong>Anonymous Complaint:</strong> Your identity is hidden from grievance officers and will appear as "Anonymous".
@@ -281,7 +281,7 @@ export function NewComplaintPage() {
       <div className="flex items-center justify-between">
         <Link
           to="/dashboard"
-          className="inline-flex items-center gap-1 text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors"
+          className="inline-flex items-center gap-1 text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100 transition-colors"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to Dashboard
@@ -314,7 +314,7 @@ export function NewComplaintPage() {
                 error={!!errors.title}
                 required
               />
-              <div className="flex justify-end mt-1 text-[11px] text-slate-400">
+              <div className="flex justify-end mt-1 text-[11px] text-slate-400 dark:text-slate-500">
                 {title.length}/120
               </div>
             </FormField>
@@ -344,11 +344,11 @@ export function NewComplaintPage() {
             {/* Priority Segmented Control */}
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <label className="block text-sm font-medium text-slate-700">
+                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
                   Priority Level <span className="text-rose-500">*</span>
                 </label>
-                <span className="text-xs text-slate-500 flex items-center gap-1">
-                  <Clock className="h-3 w-3 text-slate-400" />
+                <span className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1">
+                  <Clock className="h-3 w-3 text-slate-400 dark:text-slate-500" />
                   Determines SLA response timeline
                 </span>
               </div>
@@ -360,21 +360,21 @@ export function NewComplaintPage() {
                     label: 'Low Priority',
                     sla: '7 Days SLA',
                     desc: 'Minor non-urgent inconveniences',
-                    borderActive: 'border-slate-800 bg-slate-50/70 ring-1 ring-slate-800',
+                    borderActive: 'border-slate-800 dark:border-slate-300 bg-slate-50/70 dark:bg-slate-800/60 ring-1 ring-slate-800 dark:ring-slate-300',
                   },
                   {
                     value: 'Medium',
                     label: 'Medium Priority',
                     sla: '5 Days SLA',
                     desc: 'Standard campus maintenance (Default)',
-                    borderActive: 'border-amber-600 bg-amber-50/50 ring-1 ring-amber-600',
+                    borderActive: 'border-amber-600 dark:border-amber-400 bg-amber-50/50 dark:bg-amber-500/10 ring-1 ring-amber-600 dark:ring-amber-400',
                   },
                   {
                     value: 'High',
                     label: 'High Priority',
                     sla: '2 Days SLA',
                     desc: 'Critical or safety-related emergencies',
-                    borderActive: 'border-rose-600 bg-rose-50/50 ring-1 ring-rose-600',
+                    borderActive: 'border-rose-600 dark:border-rose-400 bg-rose-50/50 dark:bg-rose-500/10 ring-1 ring-rose-600 dark:ring-rose-400',
                   },
                 ].map((item) => {
                   const isSelected = priority === item.value;
@@ -387,25 +387,25 @@ export function NewComplaintPage() {
                         'flex flex-col text-left p-3.5 rounded-xl border transition-all duration-150 relative cursor-pointer',
                         isSelected
                           ? item.borderActive
-                          : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/50'
+                          : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/50 hover:border-slate-300 dark:hover:border-slate-600 hover:bg-slate-50/50 dark:hover:bg-slate-800'
                       )}
                     >
                       <div className="flex items-center justify-between">
-                        <span className="text-sm font-bold text-slate-900">{item.label}</span>
+                        <span className="text-sm font-bold text-slate-900 dark:text-slate-100">{item.label}</span>
                         <span
                           className={classNames(
                             'text-[10px] font-semibold px-1.5 py-0.5 rounded-md',
                             item.value === 'High'
-                              ? 'bg-rose-100 text-rose-700'
+                              ? 'bg-rose-100 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300'
                               : item.value === 'Medium'
-                              ? 'bg-amber-100 text-amber-800'
-                              : 'bg-slate-200 text-slate-700'
+                              ? 'bg-amber-100 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300'
+                              : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300'
                           )}
                         >
                           {item.sla}
                         </span>
                       </div>
-                      <span className="text-xs text-slate-500 mt-1">{item.desc}</span>
+                      <span className="text-xs text-slate-500 dark:text-slate-400 mt-1">{item.desc}</span>
                     </button>
                   );
                 })}
@@ -439,7 +439,7 @@ export function NewComplaintPage() {
             </FormField>
 
             {/* Anonymous Toggle */}
-            <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+            <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/40 p-4">
               <Toggle
                 id="isAnonymous"
                 checked={isAnonymous}
@@ -452,10 +452,10 @@ export function NewComplaintPage() {
             {/* Attachments Section */}
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <label className="block text-sm font-medium text-slate-700">
+                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
                   Supporting Attachments (Optional)
                 </label>
-                <span className="text-xs text-slate-500">
+                <span className="text-xs text-slate-500 dark:text-slate-400">
                   Max 3 files (5 MB each, JPG, PNG, PDF)
                 </span>
               </div>
@@ -472,8 +472,8 @@ export function NewComplaintPage() {
                 className={classNames(
                   'flex flex-col items-center justify-center rounded-xl border-2 border-dashed p-6 text-center cursor-pointer transition-colors',
                   isDragging
-                    ? 'border-indigo-500 bg-indigo-50/50'
-                    : 'border-slate-300 bg-slate-50/30 hover:border-slate-400 hover:bg-slate-50/70',
+                    ? 'border-indigo-500 bg-indigo-50/50 dark:bg-indigo-500/10'
+                    : 'border-slate-300 dark:border-slate-600 bg-slate-50/30 dark:bg-slate-800/30 hover:border-slate-400 dark:hover:border-slate-500 hover:bg-slate-50/70 dark:hover:bg-slate-800/60',
                   files.length >= ATTACHMENT_RULES.MAX_FILES ? 'opacity-50 pointer-events-none' : ''
                 )}
               >
@@ -491,40 +491,40 @@ export function NewComplaintPage() {
                   className="hidden"
                 />
 
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-indigo-50 text-indigo-600 mb-2">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 mb-2">
                   <Upload className="h-5 w-5" />
                 </div>
-                <p className="text-sm font-medium text-slate-800">
-                  <span className="text-indigo-600 hover:underline">Click to browse</span> or drag and drop files here
+                <p className="text-sm font-medium text-slate-800 dark:text-slate-200">
+                  <span className="text-indigo-600 dark:text-indigo-400 hover:underline">Click to browse</span> or drag and drop files here
                 </p>
-                <p className="text-xs text-slate-400 mt-1">
+                <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">
                   JPG, PNG or PDF up to 5 MB each ({files.length}/{ATTACHMENT_RULES.MAX_FILES} attached)
                 </p>
               </div>
 
               {/* Uploaded File List */}
               {files.length > 0 && (
-                <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white overflow-hidden shadow-xs">
+                <ul className="divide-y divide-slate-100 dark:divide-slate-700 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/50 overflow-hidden shadow-xs">
                   {files.map((file, index) => {
                     const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
                     return (
                       <li
                         key={`${file.name}-${index}`}
-                        className="flex items-center justify-between p-3 text-sm hover:bg-slate-50 transition-colors"
+                        className="flex items-center justify-between p-3 text-sm hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
                       >
                         <div className="flex items-center gap-3 min-w-0">
-                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600">
+                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">
                             {isPdf ? (
-                              <File className="h-5 w-5 text-rose-600" />
+                              <File className="h-5 w-5 text-rose-600 dark:text-rose-400" />
                             ) : (
-                              <ImageIcon className="h-5 w-5 text-indigo-600" />
+                              <ImageIcon className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
                             )}
                           </div>
                           <div className="min-w-0 truncate">
-                            <p className="font-medium text-slate-800 truncate text-xs sm:text-sm">
+                            <p className="font-medium text-slate-800 dark:text-slate-200 truncate text-xs sm:text-sm">
                               {file.name}
                             </p>
-                            <p className="text-xs text-slate-400">{formatFileSize(file.size)}</p>
+                            <p className="text-xs text-slate-400 dark:text-slate-500">{formatFileSize(file.size)}</p>
                           </div>
                         </div>
 
@@ -534,7 +534,7 @@ export function NewComplaintPage() {
                             e.stopPropagation();
                             handleRemoveFile(index);
                           }}
-                          className="rounded-lg p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition-colors"
+                          className="rounded-lg p-1 text-slate-400 dark:text-slate-500 hover:bg-rose-50 dark:hover:bg-rose-500/10 hover:text-rose-600 dark:hover:text-rose-400 transition-colors"
                           title="Remove attachment"
                         >
                           <X className="h-4 w-4" />

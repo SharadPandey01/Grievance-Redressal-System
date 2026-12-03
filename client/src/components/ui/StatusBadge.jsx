@@ -9,7 +9,7 @@ const SIZES = {
 
 export function StatusBadge({ status, size = 'md', className = '', ...props }) {
   const config = STATUS_COLORS[status] || {
-    badge: 'bg-slate-100 text-slate-700 border-slate-200',
+    badge: 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700',
     dot: 'bg-slate-400',
   };
   const sizeClass = SIZES[size] || SIZES.md;

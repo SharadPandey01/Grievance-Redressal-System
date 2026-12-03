@@ -222,84 +222,84 @@ export function OfficerQueuePage() {
         <Card
           onClick={() => updateFilters({ tab: 'assigned', status: null, overdue: null, page: 1 })}
           className={classNames(
-            'cursor-pointer transition-all duration-200 hover:shadow-md hover:border-indigo-300',
+            'p-5 cursor-pointer transition-all duration-200 hover:shadow-md hover:border-indigo-300 dark:hover:border-indigo-500/50',
             tabParam === 'assigned' && statusParam === 'All' && !overdueParam
-              ? 'ring-2 ring-indigo-500 bg-indigo-50/20'
+              ? 'ring-2 ring-indigo-500 bg-indigo-50/20 dark:bg-indigo-500/10'
               : ''
           )}
         >
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-medium uppercase tracking-wider text-slate-500">
+              <p className="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 Assigned to Me
               </p>
               {summaryLoading ? (
                 <Skeleton width="48px" height="32px" className="mt-2" />
               ) : (
-                <p className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
+                <p className="mt-1 text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
                   {assignedCount}
                 </p>
               )}
             </div>
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
               <UserCheck className="h-6 w-6" />
             </div>
           </div>
-          <p className="mt-2 text-xs text-slate-500">Active tickets under your responsibility</p>
+          <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">Active tickets under your responsibility</p>
         </Card>
 
         <Card
           onClick={() => updateFilters({ tab: 'assigned', status: 'In Progress', overdue: null, page: 1 })}
           className={classNames(
-            'cursor-pointer transition-all duration-200 hover:shadow-md hover:border-amber-300',
-            statusParam === 'In Progress' ? 'ring-2 ring-amber-500 bg-amber-50/20' : ''
+            'p-5 cursor-pointer transition-all duration-200 hover:shadow-md hover:border-amber-300 dark:hover:border-amber-500/50',
+            statusParam === 'In Progress' ? 'ring-2 ring-amber-500 bg-amber-50/20 dark:bg-amber-500/10' : ''
           )}
         >
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-medium uppercase tracking-wider text-slate-500">
+              <p className="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 In Progress
               </p>
               {summaryLoading ? (
                 <Skeleton width="48px" height="32px" className="mt-2" />
               ) : (
-                <p className="mt-1 text-2xl font-bold tracking-tight text-amber-700">
+                <p className="mt-1 text-2xl font-bold tracking-tight text-amber-700 dark:text-amber-400">
                   {inProgressCount}
                 </p>
               )}
             </div>
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400">
               <Clock className="h-6 w-6" />
             </div>
           </div>
-          <p className="mt-2 text-xs text-slate-500">Currently undergoing investigation</p>
+          <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">Currently undergoing investigation</p>
         </Card>
 
         <Card
           onClick={() => updateFilters({ overdue: !overdueParam ? 'true' : null, page: 1 })}
           className={classNames(
-            'cursor-pointer transition-all duration-200 hover:shadow-md hover:border-rose-300',
-            overdueParam ? 'ring-2 ring-rose-500 bg-rose-50/40' : ''
+            'p-5 cursor-pointer transition-all duration-200 hover:shadow-md hover:border-rose-300 dark:hover:border-rose-500/50',
+            overdueParam ? 'ring-2 ring-rose-500 bg-rose-50/40 dark:bg-rose-500/10' : ''
           )}
         >
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-medium uppercase tracking-wider text-slate-500">
+              <p className="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 Overdue SLA
               </p>
               {summaryLoading ? (
                 <Skeleton width="48px" height="32px" className="mt-2" />
               ) : (
-                <p className="mt-1 text-2xl font-bold tracking-tight text-rose-700">
+                <p className="mt-1 text-2xl font-bold tracking-tight text-rose-700 dark:text-rose-400">
                   {overdueCount}
                 </p>
               )}
             </div>
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-rose-50 text-rose-600">
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400">
               <AlertTriangle className="h-6 w-6" />
             </div>
           </div>
-          <p className="mt-2 text-xs text-rose-600 font-medium">
+          <p className="mt-2 text-xs text-rose-600 dark:text-rose-400 font-medium">
             {overdueCount > 0 ? 'Requires immediate attention' : 'All tickets within SLA target'}
           </p>
         </Card>
@@ -307,43 +307,43 @@ export function OfficerQueuePage() {
         <Card
           onClick={() => updateFilters({ tab: 'unassigned', status: null, overdue: null, page: 1 })}
           className={classNames(
-            'cursor-pointer transition-all duration-200 hover:shadow-md hover:border-purple-300',
-            tabParam === 'unassigned' ? 'ring-2 ring-purple-500 bg-purple-50/20' : ''
+            'p-5 cursor-pointer transition-all duration-200 hover:shadow-md hover:border-purple-300 dark:hover:border-purple-500/50',
+            tabParam === 'unassigned' ? 'ring-2 ring-purple-500 bg-purple-50/20 dark:bg-purple-500/10' : ''
           )}
         >
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-medium uppercase tracking-wider text-slate-500">
+              <p className="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 Unassigned Pool
               </p>
               {summaryLoading ? (
                 <Skeleton width="48px" height="32px" className="mt-2" />
               ) : (
-                <p className="mt-1 text-2xl font-bold tracking-tight text-purple-700">
+                <p className="mt-1 text-2xl font-bold tracking-tight text-purple-700 dark:text-purple-400">
                   {unassignedPoolCount}
                 </p>
               )}
             </div>
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-purple-50 text-purple-600">
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-purple-50 dark:bg-purple-500/10 text-purple-600 dark:text-purple-400">
               <Inbox className="h-6 w-6" />
             </div>
           </div>
-          <p className="mt-2 text-xs text-slate-500">Awaiting department officer pickup</p>
+          <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">Awaiting department officer pickup</p>
         </Card>
       </div>
 
-      <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-xs space-y-4">
+      <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 shadow-xs space-y-4">
         <Tabs tabs={tabsList} activeTab={tabParam} onChange={handleTabChange} variant="underline" />
 
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between pt-2">
           <div className="relative flex-1 max-w-md">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 dark:text-slate-500" />
             <input
               type="text"
               placeholder="Search by title or code (e.g. GRV-2026)…"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              className="w-full pl-9 pr-8 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:bg-white transition-all"
+              className="w-full pl-9 pr-8 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:bg-white dark:focus:bg-slate-900 transition-all"
             />
             {searchInput && (
               <button
@@ -352,7 +352,7 @@ export function OfficerQueuePage() {
                   setSearchInput('');
                   updateFilters({ search: null, page: 1 });
                 }}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -404,7 +404,7 @@ export function OfficerQueuePage() {
               </Select>
             </div>
 
-            <div className="flex items-center gap-2 pl-2 border-l border-slate-200">
+            <div className="flex items-center gap-2 pl-2 border-l border-slate-200 dark:border-slate-700">
               <Toggle
                 id="toggle-overdue"
                 checked={overdueParam}
@@ -419,7 +419,7 @@ export function OfficerQueuePage() {
                 size="sm"
                 icon={X}
                 onClick={clearAllFilters}
-                className="text-slate-500 hover:text-slate-700"
+                className="text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
               >
                 Reset
               </Button>
@@ -429,9 +429,9 @@ export function OfficerQueuePage() {
       </div>
 
       {complaintsError && (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-rose-800 flex items-center justify-between">
+        <div className="rounded-xl border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/10 p-4 text-rose-800 dark:text-rose-200 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <AlertTriangle className="h-5 w-5 text-rose-600 shrink-0" />
+            <AlertTriangle className="h-5 w-5 text-rose-600 dark:text-rose-400 shrink-0" />
             <span className="text-sm font-medium">
               {complaintsError?.message || 'Failed to load complaints queue.'}
             </span>
@@ -449,7 +449,7 @@ export function OfficerQueuePage() {
           </div>
           <div className="md:hidden space-y-3">
             {[...Array(4)].map((_, i) => (
-              <div key={i} className="rounded-xl border border-slate-200 bg-white p-4 animate-pulse">
+              <div key={i} className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 animate-pulse">
                 <Skeleton width="40%" height="20px" className="mb-2" />
                 <Skeleton width="90%" height="16px" className="mb-2" />
                 <Skeleton width="60%" height="14px" />
@@ -460,7 +460,7 @@ export function OfficerQueuePage() {
       )}
 
       {!complaintsLoading && complaints && complaints.length === 0 && (
-        <div className="bg-white rounded-xl border border-slate-200 p-8 shadow-xs">
+        <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-8 shadow-xs">
           <EmptyState
             icon={hasActiveFilters ? Filter : CheckCircle2}
             title={
@@ -503,7 +503,7 @@ export function OfficerQueuePage() {
                       variant="outline"
                       icon={UserCheck}
                       onClick={() => setConfirmAssignTarget(c)}
-                      className="border-indigo-300 text-indigo-700 hover:bg-indigo-50 font-medium whitespace-nowrap"
+                      className="border-indigo-300 dark:border-indigo-500/50 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-500/10 font-medium whitespace-nowrap"
                     >
                       Assign to me
                     </Button>
@@ -529,7 +529,7 @@ export function OfficerQueuePage() {
                           variant="outline"
                           icon={UserCheck}
                           onClick={() => setConfirmAssignTarget(complaint)}
-                          className="border-indigo-300 text-indigo-700 hover:bg-indigo-50 font-medium"
+                          className="border-indigo-300 dark:border-indigo-500/50 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-500/10 font-medium"
                         >
                           Assign to me
                         </Button>

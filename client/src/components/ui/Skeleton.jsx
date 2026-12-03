@@ -30,7 +30,7 @@ export function Skeleton({
         <div
           key={key}
           className={classNames(
-            'animate-pulse bg-slate-200/80',
+            'animate-pulse bg-slate-200/80 dark:bg-slate-700/60',
             getVariantClasses(),
             className
           )}

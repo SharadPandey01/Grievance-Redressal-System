@@ -113,7 +113,7 @@ export function ProfilePage() {
       />
 
       {/* Account Info Summary Card */}
-      <Card className="bg-gradient-to-r from-slate-50 to-white">
+      <Card className="bg-gradient-to-r from-slate-50 to-white dark:from-slate-800/60 dark:to-slate-900">
         <Card.Content className="p-6">
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 justify-between">
             <div className="flex items-center gap-4">
@@ -122,12 +122,12 @@ export function ProfilePage() {
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <h2 className="text-xl font-bold text-slate-900">{user?.name}</h2>
+                  <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100">{user?.name}</h2>
                   <Badge variant="indigo" dot size="sm">
                     {ROLE_LABELS[role] || role}
                   </Badge>
                 </div>
-                <p className="text-xs text-slate-500 flex items-center gap-1.5 mt-1">
+                <p className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5 mt-1">
                   <Mail className="h-3.5 w-3.5" />
                   {user?.email}
                   {user?.department && (
@@ -142,7 +142,7 @@ export function ProfilePage() {
             </div>
 
             {user?.createdAt && (
-              <div className="text-xs text-slate-400">
+              <div className="text-xs text-slate-400 dark:text-slate-500">
                 Member since {formatDate(user.createdAt)}
               </div>
             )}

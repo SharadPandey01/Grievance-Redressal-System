@@ -198,19 +198,19 @@ export function DashboardPage() {
             setPage(1);
           }}
         >
-          <Card.Content className="p-5 flex items-center justify-between">
+          <Card.Content className="p-5 h-full flex items-center justify-between">
             <div className="space-y-1">
-              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 Total Filed
               </p>
               {summaryLoading ? (
                 <Skeleton width="48px" height="28px" />
               ) : (
-                <h3 className="text-2xl font-bold text-slate-900">{totalCount}</h3>
+                <h3 className="text-2xl font-bold text-slate-900 dark:text-slate-100 tabular-nums">{totalCount}</h3>
               )}
-              <p className="text-xs text-slate-400">All submitted grievances</p>
+              <p className="text-xs text-slate-400 dark:text-slate-500">All submitted grievances</p>
             </div>
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-100">
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-100 dark:bg-indigo-500/10 dark:text-indigo-400 dark:border-indigo-500/20">
               <FileText className="h-6 w-6" />
             </div>
           </Card.Content>
@@ -225,19 +225,19 @@ export function DashboardPage() {
             setPage(1);
           }}
         >
-          <Card.Content className="p-5 flex items-center justify-between">
+          <Card.Content className="p-5 h-full flex items-center justify-between">
             <div className="space-y-1">
-              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 In Resolution
               </p>
               {summaryLoading ? (
                 <Skeleton width="48px" height="28px" />
               ) : (
-                <h3 className="text-2xl font-bold text-amber-600">{openCount}</h3>
+                <h3 className="text-2xl font-bold text-amber-600 dark:text-amber-400 tabular-nums">{openCount}</h3>
               )}
-              <p className="text-xs text-slate-400">Under officer review</p>
+              <p className="text-xs text-slate-400 dark:text-slate-500">Under officer review</p>
             </div>
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-amber-50 text-amber-600 border border-amber-100">
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-amber-50 text-amber-600 border border-amber-100 dark:bg-amber-500/10 dark:text-amber-400 dark:border-amber-500/20">
               <Clock className="h-6 w-6" />
             </div>
           </Card.Content>
@@ -249,8 +249,8 @@ export function DashboardPage() {
           className={classNames(
             'cursor-pointer transition-all duration-200 relative overflow-hidden',
             awaitingVerificationCount > 0
-              ? 'border-emerald-300 bg-gradient-to-br from-emerald-50/50 to-white ring-2 ring-emerald-500/20 shadow-md hover:shadow-lg'
-              : 'hover:border-emerald-200'
+              ? 'border-emerald-300 bg-gradient-to-br from-emerald-50/50 to-white dark:from-emerald-500/10 dark:to-slate-900 ring-2 ring-emerald-500/20 shadow-md hover:shadow-lg dark:border-emerald-500/40'
+              : 'hover:border-emerald-200 dark:hover:border-emerald-500/40'
           )}
           onClick={() => {
             setStatusFilter('Resolved');
@@ -263,14 +263,14 @@ export function DashboardPage() {
               <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
             </span>
           )}
-          <Card.Content className="p-5 flex items-center justify-between">
+          <Card.Content className="p-5 h-full flex items-center justify-between">
             <div className="space-y-1">
               <div className="flex items-center gap-1.5">
-                <p className="text-xs font-semibold uppercase tracking-wider text-emerald-800">
+                <p className="text-xs font-semibold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
                   Awaiting Verification
                 </p>
                 {awaitingVerificationCount > 0 && (
-                  <span className="rounded-full bg-emerald-100 px-1.5 py-0.2 text-[10px] font-bold text-emerald-800">
+                  <span className="rounded-full bg-emerald-100 px-1.5 py-0.2 text-[10px] font-bold text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300">
                     Action
                   </span>
                 )}
@@ -278,17 +278,17 @@ export function DashboardPage() {
               {summaryLoading ? (
                 <Skeleton width="48px" height="28px" />
               ) : (
-                <h3 className="text-2xl font-bold text-emerald-700">
+                <h3 className="text-2xl font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
                   {awaitingVerificationCount}
                 </h3>
               )}
-              <p className="text-xs text-emerald-600 font-medium">
+              <p className="text-xs text-emerald-600 dark:text-emerald-400 font-medium">
                 {awaitingVerificationCount > 0
                   ? 'Click to review & close'
                   : 'No pending verifications'}
               </p>
             </div>
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700 border border-emerald-200">
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/20">
               <CheckCircle className="h-6 w-6" />
             </div>
           </Card.Content>
@@ -303,19 +303,19 @@ export function DashboardPage() {
             setPage(1);
           }}
         >
-          <Card.Content className="p-5 flex items-center justify-between">
+          <Card.Content className="p-5 h-full flex items-center justify-between">
             <div className="space-y-1">
-              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 Closed History
               </p>
               {summaryLoading ? (
                 <Skeleton width="48px" height="28px" />
               ) : (
-                <h3 className="text-2xl font-bold text-slate-700">{closedCount}</h3>
+                <h3 className="text-2xl font-bold text-slate-700 dark:text-slate-300 tabular-nums">{closedCount}</h3>
               )}
-              <p className="text-xs text-slate-400">Resolved & verified</p>
+              <p className="text-xs text-slate-400 dark:text-slate-500">Resolved & verified</p>
             </div>
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 text-slate-600 border border-slate-200">
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 text-slate-600 border border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700">
               <Archive className="h-6 w-6" />
             </div>
           </Card.Content>
@@ -324,9 +324,9 @@ export function DashboardPage() {
 
       {/* ── Main Complaints Section ───────────────────────────────────────────── */}
       <Card className="overflow-hidden">
-        <Card.Header className="bg-white border-b border-slate-200 pb-0">
+        <Card.Header className="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 pb-0">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-            <div>
+            <div className="min-w-0">
               <Card.Title>My Grievances</Card.Title>
               <Card.Description>
                 Live tracker of all complaints filed by your account.
@@ -342,27 +342,28 @@ export function DashboardPage() {
                 setPage(1);
               }}
               variant="underline"
+              className="border-b-0"
             />
           </div>
         </Card.Header>
 
         {/* Filter Controls Bar */}
-        <div className="p-4 bg-slate-50/70 border-b border-slate-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-center">
+        <div className="p-4 bg-slate-50/70 dark:bg-slate-800/40 border-b border-slate-200 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-center">
           {/* Debounced Search */}
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 dark:text-slate-500" />
             <input
               type="text"
               placeholder="Search by title or code..."
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              className="w-full rounded-lg border border-slate-200 bg-white py-2 pl-9 pr-8 text-xs sm:text-sm text-slate-800 placeholder-slate-400 transition-colors focus:border-indigo-600 focus:outline-none focus:ring-1 focus:ring-indigo-600 shadow-xs"
+              className="w-full rounded-lg border border-slate-300 bg-white dark:border-slate-700 dark:bg-slate-900 py-2 pl-9 pr-8 text-xs sm:text-sm text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 transition-colors focus:border-indigo-600 dark:focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100 dark:focus:ring-indigo-500/20 shadow-xs"
             />
             {searchInput && (
               <button
                 type="button"
                 onClick={() => setSearchInput('')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300"
                 title="Clear search"
               >
                 <X className="h-3.5 w-3.5" />
@@ -420,7 +421,7 @@ export function DashboardPage() {
                 variant="ghost"
                 size="sm"
                 onClick={handleClearFilters}
-                className="text-xs text-rose-600 hover:text-rose-700 whitespace-nowrap"
+                className="text-xs text-rose-600 hover:text-rose-700 dark:text-rose-400 dark:hover:text-rose-300 whitespace-nowrap"
               >
                 Reset
               </Button>
@@ -432,12 +433,12 @@ export function DashboardPage() {
         <Card.Content className="p-0 sm:p-0">
           {/* Error State */}
           {complaintsError && (
-            <div className="m-6 rounded-xl border border-rose-200 bg-rose-50/60 p-5 text-center space-y-3">
-              <div className="flex items-center justify-center gap-2 text-rose-700 font-semibold">
+            <div className="m-6 rounded-xl border border-rose-200 dark:border-rose-500/30 bg-rose-50/60 dark:bg-rose-500/10 p-5 text-center space-y-3">
+              <div className="flex items-center justify-center gap-2 text-rose-700 dark:text-rose-400 font-semibold">
                 <AlertCircle className="h-5 w-5" />
                 <span>Failed to load complaints</span>
               </div>
-              <p className="text-xs text-rose-600 max-w-md mx-auto">
+              <p className="text-xs text-rose-600 dark:text-rose-300 max-w-md mx-auto">
                 {complaintsError.message || 'An unexpected error occurred while fetching your data.'}
               </p>
               <Button variant="outline" size="sm" onClick={refetchComplaints} icon={RotateCw}>
@@ -456,7 +457,7 @@ export function DashboardPage() {
               {/* Mobile Cards Skeleton */}
               <div className="block md:hidden space-y-3">
                 {[...Array(3)].map((_, i) => (
-                  <div key={i} className="p-4 rounded-xl border border-slate-200 bg-white space-y-3">
+                  <div key={i} className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-3">
                     <div className="flex justify-between">
                       <Skeleton width="90px" height="20px" />
                       <Skeleton width="80px" height="20px" />
@@ -516,7 +517,7 @@ export function DashboardPage() {
 
                   {/* Pagination */}
                   {meta && meta.totalPages > 1 && (
-                    <div className="pt-4 border-t border-slate-100">
+                    <div className="pt-4 border-t border-slate-100 dark:border-slate-800">
                       <Pagination
                         page={page}
                         totalPages={meta.totalPages}

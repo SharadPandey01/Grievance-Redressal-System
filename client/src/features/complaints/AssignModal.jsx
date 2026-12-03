@@ -108,18 +108,18 @@ export function AssignModal({ isOpen, onClose, complaint, user, onSuccess, onErr
               <button
                 type="button"
                 onClick={handleAssignToMe}
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-indigo-600 hover:text-indigo-800 transition-colors"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 transition-colors"
               >
                 <UserCheck className="h-3.5 w-3.5" />
                 Assign to me
                 {assigneeId === user._id && (
-                  <span className="text-emerald-600 font-bold">✓</span>
+                  <span className="text-emerald-600 dark:text-emerald-400 font-bold">✓</span>
                 )}
               </button>
             )}
 
             {selectedOfficerName && (
-              <div className="rounded-lg bg-indigo-50 border border-indigo-200 px-3 py-2 text-xs text-indigo-800">
+              <div className="rounded-lg bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-200 dark:border-indigo-500/30 px-3 py-2 text-xs text-indigo-800 dark:text-indigo-200">
                 <span className="font-semibold">{selectedOfficerName}</span> will be notified and responsible for this complaint.
               </div>
             )}

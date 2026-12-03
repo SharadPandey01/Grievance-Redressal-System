@@ -230,22 +230,22 @@ export function AdminCategoriesPage() {
         }
       />
 
-      <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-xs">
+      <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 shadow-xs">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="relative flex-1 max-w-md">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 dark:text-slate-500" />
             <input
               type="text"
               placeholder="Search category or department…"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              className="w-full pl-9 pr-8 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:bg-white transition-all"
+              className="w-full pl-9 pr-8 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:bg-white dark:focus:bg-slate-900 transition-all"
             />
             {searchInput && (
               <button
                 type="button"
                 onClick={() => setSearchInput('')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -269,9 +269,9 @@ export function AdminCategoriesPage() {
       </div>
 
       {categoriesError && (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-rose-800 flex items-center justify-between">
+        <div className="rounded-xl border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/10 p-4 text-rose-800 dark:text-rose-200 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <AlertTriangle className="h-5 w-5 text-rose-600 shrink-0" />
+            <AlertTriangle className="h-5 w-5 text-rose-600 dark:text-rose-400 shrink-0" />
             <span className="text-sm font-medium">
               {categoriesError?.message || 'Failed to load categories.'}
             </span>
@@ -283,9 +283,9 @@ export function AdminCategoriesPage() {
       )}
 
       {categoriesLoading && (
-        <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-4">
+        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-4">
           {[...Array(5)].map((_, i) => (
-            <div key={i} className="flex items-center justify-between py-2 border-b border-slate-100 last:border-0 animate-pulse">
+            <div key={i} className="flex items-center justify-between py-2 border-b border-slate-100 dark:border-slate-800 last:border-0 animate-pulse">
               <div className="space-y-2 w-1/3">
                 <Skeleton width="80%" height="18px" />
                 <Skeleton width="50%" height="12px" />
@@ -299,7 +299,7 @@ export function AdminCategoriesPage() {
       )}
 
       {!categoriesLoading && filteredCategories.length === 0 && (
-        <div className="bg-white rounded-xl border border-slate-200 p-8 shadow-xs">
+        <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-8 shadow-xs">
           <EmptyState
             icon={Building}
             title={searchInput ? 'No matching categories' : 'No categories found'}
@@ -324,10 +324,10 @@ export function AdminCategoriesPage() {
       )}
 
       {!categoriesLoading && filteredCategories.length > 0 && (
-        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+        <div className="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs">
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm text-slate-600">
-              <thead className="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold uppercase tracking-wider text-slate-600">
+            <table className="w-full text-left text-sm text-slate-600 dark:text-slate-300">
+              <thead className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/60 text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
                 <tr>
                   <th scope="col" className="px-5 py-3.5">Category Name</th>
                   <th scope="col" className="px-5 py-3.5">Department</th>
@@ -336,7 +336,7 @@ export function AdminCategoriesPage() {
                   <th scope="col" className="px-5 py-3.5 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {filteredCategories.map((cat) => {
                   const defaultOfficer =
                     cat.defaultHandler?.name ||
@@ -345,32 +345,32 @@ export function AdminCategoriesPage() {
                   return (
                     <tr
                       key={cat._id}
-                      className={cat.isActive ? 'hover:bg-slate-50/80 transition-colors' : 'bg-slate-50/50 text-slate-400'}
+                      className={cat.isActive ? 'hover:bg-slate-50/80 dark:hover:bg-slate-800/50 transition-colors' : 'bg-slate-50/50 dark:bg-slate-800/30 text-slate-400 dark:text-slate-500'}
                     >
                       <td className="px-5 py-4">
-                        <div className="font-semibold text-slate-900">{cat.name}</div>
+                        <div className="font-semibold text-slate-900 dark:text-slate-100">{cat.name}</div>
                         {cat.description && (
-                          <div className="text-xs text-slate-500 mt-0.5 line-clamp-1">
+                          <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">
                             {cat.description}
                           </div>
                         )}
                       </td>
 
                       <td className="px-5 py-4 whitespace-nowrap">
-                        <span className="inline-flex items-center gap-1.5 font-medium text-slate-700 bg-slate-100 px-2.5 py-1 rounded-md text-xs">
-                          <Building className="h-3.5 w-3.5 text-slate-400" />
+                        <span className="inline-flex items-center gap-1.5 font-medium text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-md text-xs">
+                          <Building className="h-3.5 w-3.5 text-slate-400 dark:text-slate-500" />
                           {cat.department}
                         </span>
                       </td>
 
                       <td className="px-5 py-4 whitespace-nowrap text-xs">
                         {defaultOfficer ? (
-                          <span className="inline-flex items-center gap-1.5 font-medium text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200">
-                            <User className="h-3 w-3 text-indigo-500" />
+                          <span className="inline-flex items-center gap-1.5 font-medium text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-500/10 px-2 py-0.5 rounded border border-indigo-200 dark:border-indigo-500/30">
+                            <User className="h-3 w-3 text-indigo-500 dark:text-indigo-400" />
                             {defaultOfficer}
                           </span>
                         ) : (
-                          <span className="text-slate-400 italic">None (Pool)</span>
+                          <span className="text-slate-400 dark:text-slate-500 italic">None (Pool)</span>
                         )}
                       </td>
 
@@ -403,7 +403,7 @@ export function AdminCategoriesPage() {
                               variant="ghost"
                               icon={Trash2}
                               onClick={() => setDeactivateTarget(cat)}
-                              className="text-rose-600 hover:text-rose-700 hover:bg-rose-50"
+                              className="text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:text-rose-400 dark:hover:text-rose-300 dark:hover:bg-rose-500/10"
                               title="Soft deactivate category"
                             >
                               Deactivate
@@ -414,7 +414,7 @@ export function AdminCategoriesPage() {
                               variant="ghost"
                               icon={CheckCircle2}
                               onClick={() => handleReactivate(cat)}
-                              className="text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50"
+                              className="text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 dark:text-emerald-400 dark:hover:text-emerald-300 dark:hover:bg-emerald-500/10"
                               title="Reactivate category"
                             >
                               Reactivate
@@ -528,7 +528,7 @@ export function AdminCategoriesPage() {
           </FormField>
 
           {editingCategory && (
-            <div className="pt-2 border-t border-slate-100">
+            <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
               <Toggle
                 id="toggle-cat-active"
                 checked={isActive}

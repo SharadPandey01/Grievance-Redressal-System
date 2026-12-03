@@ -275,7 +275,7 @@ export function AdminComplaintsPage() {
         ].join(',');
       });
 
-      const csvContent = [headers.map(escapeCell).join(','), ...rows].join('\r\n');
+      const csvContent = '\uFEFF' + [headers.map(escapeCell).join(','), ...rows].join('\r\n');
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
       const downloadUrl = URL.createObjectURL(blob);
       const downloadLink = document.createElement('a');
@@ -324,10 +324,10 @@ export function AdminComplaintsPage() {
     <div className="space-y-6 max-w-7xl mx-auto pb-12">
       <PageHeader
         title="Complaints Management"
-        subtitle="Master repository of all campus grievances with assignment oversight and report export."
+        description="Master repository of all campus grievances with assignment oversight and report export."
         breadcrumbs={[{ label: 'Home', href: '/admin' }, { label: 'Complaints Management' }]}
-        actions={
-          <div className="flex items-center gap-2">
+        action={
+          <div className="flex items-center gap-2 flex-wrap">
             <Button
               variant="outline"
               size="sm"
@@ -343,6 +343,7 @@ export function AdminComplaintsPage() {
               icon={Download}
               loading={exporting}
               onClick={handleExportCsv}
+              title="Export filtered complaints to CSV"
             >
               Export CSV
             </Button>
@@ -350,16 +351,16 @@ export function AdminComplaintsPage() {
         }
       />
 
-      <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-xs space-y-3">
+      <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 shadow-xs space-y-3">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="relative flex-1 max-w-md">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 dark:text-slate-500" />
             <input
               type="text"
               placeholder="Search by code or title…"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              className="w-full pl-9 pr-8 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:bg-white transition-all"
+              className="w-full pl-9 pr-8 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:bg-white dark:focus:bg-slate-900 transition-all"
             />
             {searchInput && (
               <button
@@ -368,7 +369,7 @@ export function AdminComplaintsPage() {
                   setSearchInput('');
                   updateFilters({ search: null, page: 1 });
                 }}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -450,7 +451,7 @@ export function AdminComplaintsPage() {
               </Select>
             </div>
 
-            <div className="flex items-center gap-2 pl-2 border-l border-slate-200">
+            <div className="flex items-center gap-2 pl-2 border-l border-slate-200 dark:border-slate-700">
               <Toggle
                 id="toggle-overdue-admin"
                 checked={overdueParam}
@@ -465,7 +466,7 @@ export function AdminComplaintsPage() {
                 size="sm"
                 icon={X}
                 onClick={clearAllFilters}
-                className="text-slate-500 hover:text-slate-700"
+                className="text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
               >
                 Reset
               </Button>
@@ -475,9 +476,9 @@ export function AdminComplaintsPage() {
       </div>
 
       {complaintsError && (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-rose-800 flex items-center justify-between">
+        <div className="rounded-xl border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/10 p-4 text-rose-800 dark:text-rose-200 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <AlertTriangle className="h-5 w-5 text-rose-600 shrink-0" />
+            <AlertTriangle className="h-5 w-5 text-rose-600 dark:text-rose-400 shrink-0" />
             <span className="text-sm font-medium">
               {complaintsError?.message || 'Failed to load complaints repository.'}
             </span>
@@ -490,12 +491,12 @@ export function AdminComplaintsPage() {
 
       {complaintsLoading && (
         <div className="space-y-4">
-          <div className="hidden md:block">
+          <div className="hidden lg:block">
             <ComplaintTable complaints={[]} loading={true} showFiler={true} showAssignee={true} />
           </div>
-          <div className="md:hidden space-y-3">
+          <div className="lg:hidden space-y-3">
             {[...Array(4)].map((_, i) => (
-              <div key={i} className="rounded-xl border border-slate-200 bg-white p-4 animate-pulse">
+              <div key={i} className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 animate-pulse">
                 <Skeleton width="40%" height="20px" className="mb-2" />
                 <Skeleton width="90%" height="16px" className="mb-2" />
                 <Skeleton width="60%" height="14px" />
@@ -506,7 +507,7 @@ export function AdminComplaintsPage() {
       )}
 
       {!complaintsLoading && complaints && complaints.length === 0 && (
-        <div className="bg-white rounded-xl border border-slate-200 p-8 shadow-xs">
+        <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-8 shadow-xs">
           <EmptyState
             icon={hasActiveFilters ? Filter : CheckCircle2}
             title={hasActiveFilters ? 'No matching complaints found' : 'No complaints recorded'}
@@ -528,7 +529,7 @@ export function AdminComplaintsPage() {
 
       {!complaintsLoading && complaints && complaints.length > 0 && (
         <div className="space-y-4">
-          <div className="hidden md:block">
+          <div className="hidden lg:block">
             <ComplaintTable
               complaints={complaints}
               showFiler={true}
@@ -540,7 +541,7 @@ export function AdminComplaintsPage() {
                     variant="ghost"
                     icon={ExternalLink}
                     onClick={() => navigate(`/complaints/${c._id}`)}
-                    className="text-slate-600 hover:text-slate-900"
+                    className="text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-slate-100"
                   >
                     Open
                   </Button>
@@ -549,7 +550,7 @@ export function AdminComplaintsPage() {
                     variant="outline"
                     icon={UserPlus}
                     onClick={() => handleOpenAssign(c)}
-                    className="border-slate-300 text-slate-700 hover:bg-slate-50 font-medium"
+                    className="border-slate-300 text-slate-700 hover:bg-slate-50 font-medium dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
                   >
                     {c.assignedTo ? 'Reassign' : 'Assign'}
                   </Button>
@@ -558,7 +559,7 @@ export function AdminComplaintsPage() {
             />
           </div>
 
-          <div className="md:hidden space-y-3">
+          <div className="lg:hidden space-y-3">
             {complaints.map((c) => (
               <ComplaintCard
                 key={c._id}

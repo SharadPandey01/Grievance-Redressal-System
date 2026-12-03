@@ -47,16 +47,16 @@ export function Pagination({
     >
       {/* Information text */}
       {totalItems !== undefined && (
-        <div className="text-xs sm:text-sm text-slate-500">
-          Showing <span className="font-medium text-slate-900">{startItem}</span> to{' '}
-          <span className="font-medium text-slate-900">{endItem}</span> of{' '}
-          <span className="font-medium text-slate-900">{totalItems}</span> results
+        <div className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+          Showing <span className="font-medium text-slate-900 dark:text-slate-100">{startItem}</span> to{' '}
+          <span className="font-medium text-slate-900 dark:text-slate-100">{endItem}</span> of{' '}
+          <span className="font-medium text-slate-900 dark:text-slate-100">{totalItems}</span> results
         </div>
       )}
 
       {/* Pagination Controls */}
       <nav
-        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white p-1 shadow-xs"
+        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-1 shadow-xs"
         aria-label="Pagination"
       >
         <button
@@ -64,8 +64,8 @@ export function Pagination({
           disabled={page <= 1}
           onClick={() => onPageChange?.(page - 1)}
           className={classNames(
-            'inline-flex h-8 w-8 items-center justify-center rounded-md text-slate-500 transition-colors',
-            'hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600',
+            'inline-flex h-8 w-8 items-center justify-center rounded-md text-slate-500 dark:text-slate-400 transition-colors',
+            'hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-slate-800 dark:hover:text-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600',
             page <= 1 ? 'opacity-40 cursor-not-allowed pointer-events-none' : 'cursor-pointer'
           )}
           aria-label="Previous page"
@@ -96,7 +96,7 @@ export function Pagination({
                 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600',
                 isActive
                   ? 'bg-indigo-600 text-white shadow-xs'
-                  : 'text-slate-700 hover:bg-slate-100'
+                  : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
               )}
               aria-current={isActive ? 'page' : undefined}
             >
@@ -110,8 +110,8 @@ export function Pagination({
           disabled={page >= totalPages}
           onClick={() => onPageChange?.(page + 1)}
           className={classNames(
-            'inline-flex h-8 w-8 items-center justify-center rounded-md text-slate-500 transition-colors',
-            'hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600',
+            'inline-flex h-8 w-8 items-center justify-center rounded-md text-slate-500 dark:text-slate-400 transition-colors',
+            'hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-slate-800 dark:hover:text-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600',
             page >= totalPages ? 'opacity-40 cursor-not-allowed pointer-events-none' : 'cursor-pointer'
           )}
           aria-label="Next page"

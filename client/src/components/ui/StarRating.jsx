@@ -52,7 +52,7 @@ export function StarRating({
                   'transition-colors',
                   isFilled
                     ? 'fill-amber-400 text-amber-400 drop-shadow-xs'
-                    : 'fill-slate-100 text-slate-300'
+                    : 'fill-slate-100 text-slate-300 dark:fill-slate-700 dark:text-slate-600'
                 )}
               />
             </button>
@@ -61,7 +61,7 @@ export function StarRating({
       </div>
 
       {showLabel && (
-        <span className="ml-1 text-xs font-semibold text-slate-700">
+        <span className="ml-1 text-xs font-semibold text-slate-700 dark:text-slate-300">
           {Number(value).toFixed(1)} / {max}
         </span>
       )}

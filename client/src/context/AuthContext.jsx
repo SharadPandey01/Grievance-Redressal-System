@@ -133,10 +133,10 @@ export function AuthProvider({ children }) {
   // Full-page spinner while initial session hydration completes
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-4">
+      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col items-center justify-center p-4">
         <div className="flex flex-col items-center gap-3">
           <Spinner size="xl" className="text-indigo-600" />
-          <p className="text-sm font-medium text-slate-500 animate-pulse">
+          <p className="text-sm font-medium text-slate-500 dark:text-slate-400 animate-pulse">
             Authenticating session...
           </p>
         </div>

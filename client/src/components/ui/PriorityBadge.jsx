@@ -16,8 +16,8 @@ const SIZES = {
 
 export function PriorityBadge({ priority, size = 'md', showIcon = true, className = '', ...props }) {
   const config = PRIORITY_COLORS[priority] || {
-    badge: 'bg-slate-100 text-slate-700 border-slate-200',
-    icon: 'text-slate-500',
+    badge: 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700',
+    icon: 'text-slate-500 dark:text-slate-400',
   };
   const sizeClass = SIZES[size] || SIZES.md;
   const Icon = ICONS[priority];
